@@ -1,0 +1,22 @@
+# derleme çıktıları
+bin/
+obj/
+out/
+
+# ide dosyaları
+.vs/
+.idea/
+*.user
+*.suo
+
+# sqlite veritabanı
+*.db
+*.db-shm
+*.db-wal
+
+# gizli ayarlar
+appsettings.*.local.json
+.env
+
+# mac
+.DS_Store
