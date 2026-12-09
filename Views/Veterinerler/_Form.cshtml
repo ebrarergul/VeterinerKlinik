@@ -1,0 +1,86 @@
+@model VeterinerFormViewModel
+@{
+    var yeniKayit = Model.Id == 0;
+    var uzmanliklar = (List<Uzmanlik>)ViewBag.Uzmanliklar;
+    var hizmetler = (List<Hizmet>)ViewBag.Hizmetler;
+}
+
+<div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="AdSoyad" class="form-label"></label>
+        <input asp-for="AdSoyad" class="form-control" placeholder="Dr. Ad Soyad" />
+        <span asp-validation-for="AdSoyad" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="Telefon" class="form-label"></label>
+        <input asp-for="Telefon" class="form-control" />
+        <span asp-validation-for="Telefon" class="text-danger small"></span>
+    </div>
+</div>
+
+<div class="mb-3">
+    <label asp-for="KlinikId" class="form-label"></label>
+    <select asp-for="KlinikId" asp-items="ViewBag.Klinikler" class="form-select">
+        <option value="">Klinik seçin</option>
+    </select>
+    <span asp-validation-for="KlinikId" class="text-danger small"></span>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label class="form-label">Uzmanlık Alanları</label>
+        <div class="border rounded p-2">
+            @foreach (var uzmanlik in uzmanliklar)
+            {
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="SeciliUzmanliklar" value="@uzmanlik.Id"
+                           id="uzmanlik-@uzmanlik.Id" checked="@Model.SeciliUzmanliklar.Contains(uzmanlik.Id)" />
+                    <label class="form-check-label" for="uzmanlik-@uzmanlik.Id">@uzmanlik.Ad</label>
+                </div>
+            }
+        </div>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label class="form-label">Verebildiği Hizmetler</label>
+        <div class="border rounded p-2">
+            @foreach (var hizmet in hizmetler)
+            {
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="SeciliHizmetler" value="@hizmet.Id"
+                           id="hizmet-@hizmet.Id" checked="@Model.SeciliHizmetler.Contains(hizmet.Id)" />
+                    <label class="form-check-label" for="hizmet-@hizmet.Id">
+                        @hizmet.Ad <span class="text-muted small">(@hizmet.Klinik?.Ad)</span>
+                    </label>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<h5 class="mt-2">Giriş Hesabı</h5>
+<p class="text-muted small">Veteriner bu bilgilerle giriş yapıp kendi randevularını onaylayabilir.</p>
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="Email" class="form-label"></label>
+        @if (yeniKayit)
+        {
+            <input asp-for="Email" class="form-control" autocomplete="off" />
+        }
+        else
+        {
+            <input asp-for="Email" class="form-control" readonly />
+        }
+        <span asp-validation-for="Email" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="Sifre" class="form-label">@(yeniKayit ? "Şifre" : "Yeni Şifre")</label>
+        <input asp-for="Sifre" class="form-control" autocomplete="new-password" />
+        @if (!yeniKayit)
+        {
+            <div class="form-text">Değiştirmek istemiyorsanız boş bırakın.</div>
+        }
+        <span asp-validation-for="Sifre" class="text-danger small"></span>
+    </div>
+</div>

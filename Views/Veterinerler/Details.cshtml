@@ -1,0 +1,126 @@
+@model Veteriner
+@{
+    ViewData["Title"] = Model.AdSoyad;
+    var saatler = Model.CalismaSaatleri
+        .OrderBy(c => Array.IndexOf(GunAdlari.Sirali, c.Gun))
+        .ThenBy(c => c.Baslangic)
+        .ToList();
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h2 class="mb-0">@Model.AdSoyad</h2>
+        <div class="text-muted">@Model.Klinik?.Ad</div>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-success">Düzenle</a>
+        <a asp-action="Index" class="btn btn-outline-secondary">Listeye Dön</a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card shadow-sm mb-4">
+            <div class="card-body">
+                <h5 class="card-title">Bilgiler</h5>
+                <dl class="row mb-0">
+                    <dt class="col-5">Telefon</dt>
+                    <dd class="col-7">@(Model.Telefon ?? "-")</dd>
+                    <dt class="col-5">Giriş E-postası</dt>
+                    <dd class="col-7">@(Model.Kullanici?.Email ?? "-")</dd>
+                    <dt class="col-5">Uzmanlıklar</dt>
+                    <dd class="col-7">
+                        @foreach (var uzmanlik in Model.Uzmanliklar.OrderBy(u => u.Ad))
+                        {
+                            <span class="badge rounded-pill text-bg-light border me-1">@uzmanlik.Ad</span>
+                        }
+                        @if (!Model.Uzmanliklar.Any())
+                        {
+                            <span class="text-muted">-</span>
+                        }
+                    </dd>
+                </dl>
+            </div>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">Verdiği Hizmetler</h5>
+                <ul class="list-group list-group-flush">
+                    @foreach (var hizmet in Model.Hizmetler.OrderBy(h => h.Ad))
+                    {
+                        <li class="list-group-item d-flex justify-content-between px-0">
+                            <span>@hizmet.Ad</span>
+                            <span class="text-muted">@hizmet.SureDakika dk</span>
+                        </li>
+                    }
+                </ul>
+                @if (!Model.Hizmetler.Any())
+                {
+                    <p class="text-muted mb-0">Henüz hizmet seçilmemiş.</p>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">Çalışma Saatleri</h5>
+                <p class="text-muted small">Hayvan sahipleri sadece bu saatler içinde randevu alabilir.</p>
+
+                <table class="table align-middle">
+                    <thead>
+                        <tr>
+                            <th>Gün</th>
+                            <th>Saat</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var saat in saatler)
+                        {
+                            <tr>
+                                <td>@saat.Gun.Turkce()</td>
+                                <td>@saat.Baslangic.ToString("HH:mm") - @saat.Bitis.ToString("HH:mm")</td>
+                                <td class="text-end">
+                                    <form asp-action="SaatSil" asp-route-id="@saat.Id" method="post" class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                        @if (!saatler.Any())
+                        {
+                            <tr><td colspan="3" class="text-center text-muted">Çalışma saati tanımlanmamış.</td></tr>
+                        }
+                    </tbody>
+                </table>
+
+                <form asp-action="SaatEkle" method="post" class="row g-2 align-items-end">
+                    <input type="hidden" name="veterinerId" value="@Model.Id" />
+                    <div class="col-sm-4">
+                        <label class="form-label small">Gün</label>
+                        <select name="gun" class="form-select">
+                            @foreach (var gun in GunAdlari.Sirali)
+                            {
+                                <option value="@((int)gun)">@gun.Turkce()</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-sm-3">
+                        <label class="form-label small">Başlangıç</label>
+                        <input type="time" name="baslangic" class="form-control" value="09:00" required />
+                    </div>
+                    <div class="col-sm-3">
+                        <label class="form-label small">Bitiş</label>
+                        <input type="time" name="bitis" class="form-control" value="17:00" required />
+                    </div>
+                    <div class="col-sm-2">
+                        <button type="submit" class="btn btn-success w-100">Ekle</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

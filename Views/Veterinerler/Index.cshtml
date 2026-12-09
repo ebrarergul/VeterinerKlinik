@@ -1,0 +1,55 @@
+@model IEnumerable<Veteriner>
+@{
+    ViewData["Title"] = "Veterinerler";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">Veterinerler</h2>
+    <a asp-action="Create" class="btn btn-success">+ Yeni Veteriner</a>
+</div>
+
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Ad Soyad</th>
+                    <th>Klinik</th>
+                    <th>Uzmanlık Alanları</th>
+                    <th class="text-center">Hizmet</th>
+                    <th>Giriş E-postası</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var veteriner in Model)
+                {
+                    <tr>
+                        <td>
+                            <div class="fw-semibold">@veteriner.AdSoyad</div>
+                            <div class="small text-muted">@veteriner.Telefon</div>
+                        </td>
+                        <td>@veteriner.Klinik?.Ad</td>
+                        <td>
+                            @foreach (var uzmanlik in veteriner.Uzmanliklar.OrderBy(u => u.Ad))
+                            {
+                                <span class="badge rounded-pill text-bg-light border me-1">@uzmanlik.Ad</span>
+                            }
+                        </td>
+                        <td class="text-center">@veteriner.Hizmetler.Count</td>
+                        <td class="small">@(veteriner.Kullanici?.Email ?? "-")</td>
+                        <td class="text-end text-nowrap">
+                            <a asp-action="Details" asp-route-id="@veteriner.Id" class="btn btn-sm btn-outline-secondary">Detay</a>
+                            <a asp-action="Edit" asp-route-id="@veteriner.Id" class="btn btn-sm btn-outline-success">Düzenle</a>
+                            <a asp-action="Delete" asp-route-id="@veteriner.Id" class="btn btn-sm btn-outline-danger">Sil</a>
+                        </td>
+                    </tr>
+                }
+                @if (!Model.Any())
+                {
+                    <tr><td colspan="6" class="text-center text-muted py-4">Henüz veteriner eklenmemiş.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
