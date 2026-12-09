@@ -7,8 +7,8 @@
     <p class="fs-5 text-muted">Evcil dostlarınızın muayene, aşı ve bakım randevularını online alın, aşı takvimini kaçırmayın.</p>
     @if (!User.Identity?.IsAuthenticated ?? true)
     {
-        <a class="btn btn-success btn-lg me-2" asp-area="Identity" asp-page="/Account/Register">Üye Ol</a>
-        <a class="btn btn-outline-success btn-lg" asp-area="Identity" asp-page="/Account/Login">Giriş Yap</a>
+        <a class="btn btn-success btn-lg me-2" asp-controller="Hesap" asp-action="Kayit">Üye Ol</a>
+        <a class="btn btn-outline-success btn-lg" asp-controller="Hesap" asp-action="Giris">Giriş Yap</a>
     }
 </div>
 

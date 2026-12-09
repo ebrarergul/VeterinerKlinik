@@ -27,7 +27,16 @@ builder.Services.AddDefaultIdentity<Kullanici>(options =>
         options.User.RequireUniqueEmail = true;
     })
     .AddRoles<IdentityRole>()
+    .AddErrorDescriber<TurkceIdentityHatalari>()
     .AddEntityFrameworkStores<ApplicationDbContext>();
+
+// identity'nin hazır sayfaları yerine kendi yazdığım hesap sayfalarını kullan
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.LoginPath = "/Hesap/Giris";
+    options.LogoutPath = "/Hesap/Cikis";
+    options.AccessDeniedPath = "/Hesap/ErisimEngellendi";
+});
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
