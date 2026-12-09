@@ -1,0 +1,28 @@
+@model Klinik
+@{
+    ViewData["Title"] = "Klinik Sil";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card shadow-sm border-danger">
+            <div class="card-body p-4">
+                <h3 class="mb-3 text-danger">Klinik Sil</h3>
+                <p><strong>@Model.Ad</strong> kliniğini silmek istediğinize emin misiniz?</p>
+
+                @if (Model.Hizmetler.Any() || Model.Veterinerler.Any())
+                {
+                    <div class="alert alert-warning">
+                        Bu kliniğe bağlı @Model.Hizmetler.Count hizmet ve @Model.Veterinerler.Count veteriner var.
+                        Önce bunları silmeniz veya başka kliniğe taşımanız gerekir.
+                    </div>
+                }
+
+                <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-flex gap-2">
+                    <button type="submit" class="btn btn-danger">Evet, Sil</button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,28 @@
+@model Hizmet
+@{
+    ViewData["Title"] = "Hizmet Sil";
+    var randevuSayisi = (int)ViewBag.RandevuSayisi;
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card shadow-sm border-danger">
+            <div class="card-body p-4">
+                <h3 class="mb-3 text-danger">Hizmet Sil</h3>
+                <p><strong>@Model.Ad</strong> (@Model.Klinik?.Ad) hizmetini silmek istediğinize emin misiniz?</p>
+
+                @if (randevuSayisi > 0)
+                {
+                    <div class="alert alert-warning">
+                        Bu hizmete ait @randevuSayisi randevu olduğu için silinemez.
+                    </div>
+                }
+
+                <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-flex gap-2">
+                    <button type="submit" class="btn btn-danger" disabled="@(randevuSayisi > 0)">Evet, Sil</button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

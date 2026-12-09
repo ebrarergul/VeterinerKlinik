@@ -1,0 +1,49 @@
+@model IEnumerable<Klinik>
+@{
+    ViewData["Title"] = "Klinikler";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">Klinikler</h2>
+    <a asp-action="Create" class="btn btn-success">+ Yeni Klinik</a>
+</div>
+
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Klinik Adı</th>
+                    <th>Adres</th>
+                    <th>Telefon</th>
+                    <th>Çalışma Saatleri</th>
+                    <th class="text-center">Hizmet</th>
+                    <th class="text-center">Veteriner</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var klinik in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold">@klinik.Ad</td>
+                        <td>@klinik.Adres</td>
+                        <td class="text-nowrap">@klinik.Telefon</td>
+                        <td class="text-nowrap">@klinik.AcilisSaati.ToString("HH:mm") - @klinik.KapanisSaati.ToString("HH:mm")</td>
+                        <td class="text-center">@klinik.Hizmetler.Count</td>
+                        <td class="text-center">@klinik.Veterinerler.Count</td>
+                        <td class="text-end text-nowrap">
+                            <a asp-action="Details" asp-route-id="@klinik.Id" class="btn btn-sm btn-outline-secondary">Detay</a>
+                            <a asp-action="Edit" asp-route-id="@klinik.Id" class="btn btn-sm btn-outline-success">Düzenle</a>
+                            <a asp-action="Delete" asp-route-id="@klinik.Id" class="btn btn-sm btn-outline-danger">Sil</a>
+                        </td>
+                    </tr>
+                }
+                @if (!Model.Any())
+                {
+                    <tr><td colspan="7" class="text-center text-muted py-4">Henüz klinik eklenmemiş.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

@@ -1,0 +1,69 @@
+@model Klinik
+@{
+    ViewData["Title"] = Model.Ad;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">@Model.Ad</h2>
+    <div class="d-flex gap-2">
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-success">Düzenle</a>
+        <a asp-action="Index" class="btn btn-outline-secondary">Listeye Dön</a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h5 class="card-title">Bilgiler</h5>
+                <dl class="mb-0">
+                    <dt>Adres</dt>
+                    <dd>@(Model.Adres ?? "-")</dd>
+                    <dt>Telefon</dt>
+                    <dd>@(Model.Telefon ?? "-")</dd>
+                    <dt>Çalışma Saatleri</dt>
+                    <dd class="mb-0">@Model.AcilisSaati.ToString("HH:mm") - @Model.KapanisSaati.ToString("HH:mm")</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h5 class="card-title">Hizmetler</h5>
+                <ul class="list-group list-group-flush">
+                    @foreach (var hizmet in Model.Hizmetler.OrderBy(h => h.Ad))
+                    {
+                        <li class="list-group-item d-flex justify-content-between px-0">
+                            <span>@hizmet.Ad</span>
+                            <span class="text-muted">@hizmet.SureDakika dk · @hizmet.Ucret.ToString("N2") ₺</span>
+                        </li>
+                    }
+                </ul>
+                @if (!Model.Hizmetler.Any())
+                {
+                    <p class="text-muted mb-0">Hizmet yok.</p>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h5 class="card-title">Veterinerler</h5>
+                <ul class="list-group list-group-flush">
+                    @foreach (var veteriner in Model.Veterinerler.OrderBy(v => v.AdSoyad))
+                    {
+                        <li class="list-group-item px-0">
+                            <a asp-controller="Veterinerler" asp-action="Details" asp-route-id="@veteriner.Id">@veteriner.AdSoyad</a>
+                        </li>
+                    }
+                </ul>
+                @if (!Model.Veterinerler.Any())
+                {
+                    <p class="text-muted mb-0">Veteriner yok.</p>
+                }
+            </div>
+        </div>
+    </div>
+</div>

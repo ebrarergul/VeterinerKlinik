@@ -1,0 +1,52 @@
+@model Hizmet
+@{
+    ViewData["Title"] = Model.Ad;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">@Model.Ad</h2>
+    <div class="d-flex gap-2">
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-success">Düzenle</a>
+        <a asp-action="Index" class="btn btn-outline-secondary">Listeye Dön</a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-5">Klinik</dt>
+                    <dd class="col-7">@Model.Klinik?.Ad</dd>
+                    <dt class="col-5">Süre</dt>
+                    <dd class="col-7">@Model.SureDakika dakika</dd>
+                    <dt class="col-5">Ücret</dt>
+                    <dd class="col-7">@Model.Ucret.ToString("N2") ₺</dd>
+                    <dt class="col-5">Toplam Randevu</dt>
+                    <dd class="col-7">@ViewBag.RandevuSayisi</dd>
+                    <dt class="col-5">Açıklama</dt>
+                    <dd class="col-7 mb-0">@(Model.Aciklama ?? "-")</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h5 class="card-title">Bu hizmeti veren veterinerler</h5>
+                <ul class="list-group list-group-flush">
+                    @foreach (var veteriner in Model.Veterinerler.OrderBy(v => v.AdSoyad))
+                    {
+                        <li class="list-group-item px-0">
+                            <a asp-controller="Veterinerler" asp-action="Details" asp-route-id="@veteriner.Id">@veteriner.AdSoyad</a>
+                        </li>
+                    }
+                </ul>
+                @if (!Model.Veterinerler.Any())
+                {
+                    <p class="text-muted mb-0">Henüz bu hizmete atanmış veteriner yok.</p>
+                }
+            </div>
+        </div>
+    </div>
+</div>
