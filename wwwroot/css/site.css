@@ -9,7 +9,7 @@ html {
 }
 
 .btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem rgba(47, 125, 79, .45);
 }
 
 html {
@@ -28,4 +28,79 @@ body {
 
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
   text-align: start;
+}
+/* sitenin genel renkleri */
+:root {
+  --pati-yesil: #2f7d4f;
+  --pati-yesil-koyu: #246340;
+  --pati-yesil-acik: #e8f3ec;
+}
+
+a {
+  color: var(--pati-yesil);
+}
+
+a:hover {
+  color: var(--pati-yesil-koyu);
+}
+
+.navbar.bg-success {
+  background-color: var(--pati-yesil) !important;
+}
+
+.navbar-dark .navbar-nav .nav-link {
+  color: rgba(255, 255, 255, .85);
+}
+
+.navbar-dark .navbar-nav .nav-link:hover,
+.navbar-dark .navbar-nav .nav-link:focus,
+.navbar-dark .navbar-nav .nav-link.show {
+  color: #fff;
+}
+
+.dropdown-item:active,
+.dropdown-item.active {
+  background-color: var(--pati-yesil);
+}
+
+.btn-success {
+  background-color: var(--pati-yesil);
+  border-color: var(--pati-yesil);
+}
+
+.btn-success:hover,
+.btn-success:focus {
+  background-color: var(--pati-yesil-koyu);
+  border-color: var(--pati-yesil-koyu);
+}
+
+.btn-outline-success {
+  color: var(--pati-yesil);
+  border-color: var(--pati-yesil);
+}
+
+.btn-outline-success:hover {
+  background-color: var(--pati-yesil);
+  border-color: var(--pati-yesil);
+  color: #fff;
+}
+
+.form-control:focus,
+.form-select:focus,
+.form-check-input:focus {
+  border-color: var(--pati-yesil);
+}
+
+.form-check-input:checked {
+  background-color: var(--pati-yesil);
+  border-color: var(--pati-yesil);
+}
+
+.card {
+  border-radius: .75rem;
+}
+
+.table thead th {
+  background-color: var(--pati-yesil-acik);
+  white-space: nowrap;
 }

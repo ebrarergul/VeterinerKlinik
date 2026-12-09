@@ -32,19 +32,3 @@ Uygulama ayrıca bir REST API ve yapay zeka asistanlarının (Claude Desktop, VS
 | Admin | Klinik, hizmet, veteriner yönetimi, tüm randevuları onaylama/reddetme |
 | Veteriner | Kendi randevularını onaylama/reddetme, muayene notu girme |
 | Üye | Evcil hayvan ekleme, aşı kayıtlarını görme, randevu alma |
-
-## Veritabanı Modeli
-
-_(ER diyagramı eklenecek)_
-
-## Ekran Görüntüleri
-
-_(eklenecek)_
-
-## REST API
-
-_(eklenecek)_
-
-## MCP Sunucusu
-
-_(eklenecek)_
