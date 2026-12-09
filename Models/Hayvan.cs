@@ -20,9 +20,11 @@ public class Hayvan
     [Display(Name = "Irk")]
     public string? Irk { get; set; }
 
+    [Required(ErrorMessage = "Doğum tarihi zorunludur.")]
     [Display(Name = "Doğum Tarihi")]
     public DateOnly DogumTarihi { get; set; }
 
+    [Required(ErrorMessage = "Kilo zorunludur.")]
     [Range(0.1, 500, ErrorMessage = "Kilo 0,1 ile 500 arasında olmalı.")]
     [Display(Name = "Kilo (kg)")]
     public double Kilo { get; set; }

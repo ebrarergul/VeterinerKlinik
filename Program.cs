@@ -1,4 +1,6 @@
+using System.Globalization;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
 using VeterinerKlinik.Data;
 using VeterinerKlinik.Models;
@@ -37,7 +39,22 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.LogoutPath = "/Hesap/Cikis";
     options.AccessDeniedPath = "/Hesap/ErisimEngellendi";
 });
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews(options =>
+{
+    // model binding hata mesajları varsayılan olarak ingilizce geliyor
+    var mesajlar = options.ModelBindingMessageProvider;
+    mesajlar.SetValueMustNotBeNullAccessor(_ => "Bu alan zorunludur.");
+    mesajlar.SetMissingBindRequiredValueAccessor(alan => $"{alan} alanı zorunludur.");
+    mesajlar.SetMissingKeyOrValueAccessor(() => "Bu alan zorunludur.");
+    mesajlar.SetAttemptedValueIsInvalidAccessor((deger, alan) => $"'{deger}' değeri {alan} için geçersiz.");
+    mesajlar.SetUnknownValueIsInvalidAccessor(alan => $"{alan} için girilen değer geçersiz.");
+    mesajlar.SetValueIsInvalidAccessor(deger => $"'{deger}' geçerli bir değer değil.");
+    mesajlar.SetValueMustBeANumberAccessor(alan => $"{alan} alanına sayı girilmelidir.");
+    mesajlar.SetNonPropertyAttemptedValueIsInvalidAccessor(deger => $"'{deger}' değeri geçersiz.");
+    mesajlar.SetNonPropertyUnknownValueIsInvalidAccessor(() => "Girilen değer geçersiz.");
+    mesajlar.SetNonPropertyValueMustBeANumberAccessor(() => "Sayı girilmelidir.");
+    mesajlar.SetMissingRequestBodyRequiredValueAccessor(() => "İstek gövdesi boş olamaz.");
+});
 
 var app = builder.Build();
 
@@ -60,6 +77,16 @@ else
 }
 
 app.UseHttpsRedirection();
+
+// tarih ve para birimi türkçe görünsün (10.12.2026, 1.250,00 gibi)
+var turkce = new CultureInfo("tr-TR");
+app.UseRequestLocalization(new RequestLocalizationOptions
+{
+    DefaultRequestCulture = new RequestCulture(turkce),
+    SupportedCultures = [turkce],
+    SupportedUICultures = [turkce]
+});
+
 app.UseRouting();
 
 app.UseAuthentication();

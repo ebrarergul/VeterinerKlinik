@@ -18,14 +18,17 @@ public class Hizmet
     public string? Aciklama { get; set; }
 
     // çakışma hesabında bu süre kullanılıyor
+    [Required(ErrorMessage = "Süre zorunludur.")]
     [Range(5, 480, ErrorMessage = "Süre 5 ile 480 dakika arasında olmalı.")]
     [Display(Name = "Süre (dk)")]
     public int SureDakika { get; set; }
 
+    [Required(ErrorMessage = "Ücret zorunludur.")]
     [Range(0, 100000, ErrorMessage = "Ücret 0 ile 100.000 arasında olmalı.")]
     [Display(Name = "Ücret (₺)")]
     public decimal Ucret { get; set; }
 
+    [Required(ErrorMessage = "Klinik seçin.")]
     [Display(Name = "Klinik")]
     public int KlinikId { get; set; }
 

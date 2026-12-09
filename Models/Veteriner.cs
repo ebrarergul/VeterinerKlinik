@@ -16,6 +16,7 @@ public class Veteriner
     [StringLength(20)]
     public string? Telefon { get; set; }
 
+    [Required(ErrorMessage = "Klinik seçin.")]
     [Display(Name = "Klinik")]
     public int KlinikId { get; set; }
 
