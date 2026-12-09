@@ -1,8 +1,40 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@{
+    ViewData["Title"] = "Ana Sayfa";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="p-5 mb-4 bg-light rounded-3 text-center">
+    <h1 class="display-5 fw-bold">Pati Veteriner Kliniği</h1>
+    <p class="fs-5 text-muted">Evcil dostlarınızın muayene, aşı ve bakım randevularını online alın, aşı takvimini kaçırmayın.</p>
+    @if (!User.Identity?.IsAuthenticated ?? true)
+    {
+        <a class="btn btn-success btn-lg me-2" asp-area="Identity" asp-page="/Account/Register">Üye Ol</a>
+        <a class="btn btn-outline-success btn-lg" asp-area="Identity" asp-page="/Account/Login">Giriş Yap</a>
+    }
+</div>
+
+<div class="row text-center g-4">
+    <div class="col-md-4">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body">
+                <h4>📅 Randevu</h4>
+                <p class="text-muted">Hizmeti ve hekimi seçin, uygun saatlerden birine randevu alın.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body">
+                <h4>💉 Aşı Takibi</h4>
+                <p class="text-muted">Hayvanınızın yapılan ve yaklaşan aşılarını tek ekranda görün.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body">
+                <h4>🩺 Uzman Hekimler</h4>
+                <p class="text-muted">Küçük hayvan, egzotik hayvan, cerrahi ve dermatoloji alanlarında hekimlerimiz.</p>
+            </div>
+        </div>
+    </div>
 </div>
