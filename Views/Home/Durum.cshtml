@@ -1,0 +1,18 @@
+@model int
+@{
+    var (baslik, aciklama, simge) = Model switch
+    {
+        404 => ("Sayfa Bulunamadı", "Aradığınız sayfa yok ya da bu kayda erişim yetkiniz bulunmuyor.", "🔍"),
+        403 => ("Erişim Engellendi", "Bu sayfayı görüntüleme yetkiniz yok.", "⛔"),
+        400 => ("Geçersiz İstek", "Gönderilen bilgiler hatalı.", "⚠️"),
+        _ => ("Bir Sorun Oluştu", "Beklenmeyen bir hata oluştu, lütfen tekrar deneyin.", "😿")
+    };
+    ViewData["Title"] = baslik;
+}
+
+<div class="text-center py-5">
+    <div class="display-1 mb-3">@simge</div>
+    <h1 class="display-6">@baslik</h1>
+    <p class="text-muted mb-4">@aciklama</p>
+    <a class="btn btn-success" asp-controller="Home" asp-action="Index">Ana sayfaya dön</a>
+</div>
