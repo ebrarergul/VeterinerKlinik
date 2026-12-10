@@ -1,0 +1,74 @@
+@model IEnumerable<Hayvan>
+@{
+    ViewData["Title"] = User.IsInRole(Roller.Uye) ? "Hayvanlarım" : "Hayvanlar";
+    var ekleyebilir = User.IsInRole(Roller.Uye) || User.IsInRole(Roller.Admin);
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">@ViewData["Title"]</h2>
+    @if (ekleyebilir)
+    {
+        <a asp-action="Create" class="btn btn-success">+ Hayvan Ekle</a>
+    }
+</div>
+
+@if (!Model.Any())
+{
+    <div class="card shadow-sm">
+        <div class="card-body text-center py-5">
+            <div class="display-4 mb-2">🐾</div>
+            <p class="text-muted mb-3">Henüz kayıtlı hayvan yok.</p>
+            @if (ekleyebilir)
+            {
+                <a asp-action="Create" class="btn btn-success">İlk hayvanınızı ekleyin</a>
+            }
+        </div>
+    </div>
+}
+
+<div class="row g-4">
+    @foreach (var hayvan in Model)
+    {
+        var yaklasan = hayvan.YaklasanAsi();
+        var geciken = hayvan.GecikmisAsiSayisi();
+
+        <div class="col-sm-6 col-lg-4">
+            <div class="card shadow-sm h-100 hayvan-kart">
+                @if (!string.IsNullOrEmpty(hayvan.FotografYolu))
+                {
+                    <img src="@hayvan.FotografYolu" class="card-img-top hayvan-foto" alt="@hayvan.Ad" />
+                }
+                else
+                {
+                    <div class="hayvan-foto hayvan-foto-bos">@hayvan.TurEmojisi()</div>
+                }
+                <div class="card-body">
+                    <h5 class="card-title mb-1">@hayvan.Ad</h5>
+                    <div class="text-muted small mb-2">
+                        @hayvan.Tur@(string.IsNullOrEmpty(hayvan.Irk) ? "" : " · " + hayvan.Irk) · @hayvan.YasMetni() · @hayvan.Kilo.ToString("0.#") kg
+                    </div>
+                    @if (User.IsInRole(Roller.Admin))
+                    {
+                        <div class="small mb-2">Sahibi: @hayvan.Sahip?.AdSoyad</div>
+                    }
+
+                    @if (geciken > 0)
+                    {
+                        <span class="badge text-bg-danger">@geciken gecikmiş aşı</span>
+                    }
+                    @if (yaklasan != null)
+                    {
+                        <span class="badge text-bg-warning">💉 @yaklasan.AsiAdi: @yaklasan.SonrakiDozTarihi?.ToString("dd.MM.yyyy")</span>
+                    }
+                    else if (geciken == 0)
+                    {
+                        <span class="badge text-bg-light border">Planlı aşı yok</span>
+                    }
+                </div>
+                <div class="card-footer bg-transparent border-0 pt-0 pb-3">
+                    <a asp-action="Details" asp-route-id="@hayvan.Id" class="btn btn-sm btn-outline-success w-100">Detay ve Aşı Kartı</a>
+                </div>
+            </div>
+        </div>
+    }
+</div>

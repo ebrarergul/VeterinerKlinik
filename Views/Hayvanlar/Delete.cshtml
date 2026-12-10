@@ -1,0 +1,24 @@
+@model Hayvan
+@{
+    ViewData["Title"] = "Hayvan Sil";
+    var randevuSayisi = (int)ViewBag.RandevuSayisi;
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card shadow-sm border-danger">
+            <div class="card-body p-4">
+                <h3 class="mb-3 text-danger">Hayvan Sil</h3>
+                <p><strong>@Model.Ad</strong> kaydını silmek istediğinize emin misiniz?</p>
+                <div class="alert alert-warning">
+                    Hayvanla birlikte @Model.AsiKayitlari.Count aşı kaydı ve @randevuSayisi randevu da silinecek. Bu işlem geri alınamaz.
+                </div>
+
+                <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-flex gap-2">
+                    <button type="submit" class="btn btn-danger">Evet, Sil</button>
+                    <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Vazgeç</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

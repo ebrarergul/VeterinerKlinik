@@ -1,0 +1,71 @@
+@model Hayvan
+
+<div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
+
+@if (ViewBag.Sahipler != null)
+{
+    <div class="mb-3">
+        <label for="sahipId" class="form-label">Sahibi</label>
+        <select id="sahipId" name="sahipId" asp-items="ViewBag.Sahipler" class="form-select">
+            <option value="">Üye seçin</option>
+        </select>
+        <span class="text-danger small" data-valmsg-for="sahipId" data-valmsg-replace="true"></span>
+    </div>
+}
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="Ad" class="form-label"></label>
+        <input asp-for="Ad" class="form-control" placeholder="Pamuk" />
+        <span asp-validation-for="Ad" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="Tur" class="form-label"></label>
+        <input asp-for="Tur" class="form-control" list="turListesi" placeholder="Kedi, Köpek..." />
+        <datalist id="turListesi">
+            <option value="Kedi"></option>
+            <option value="Köpek"></option>
+            <option value="Kuş"></option>
+            <option value="Tavşan"></option>
+            <option value="Hamster"></option>
+            <option value="Kaplumbağa"></option>
+            <option value="Balık"></option>
+        </datalist>
+        <span asp-validation-for="Tur" class="text-danger small"></span>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-4 mb-3">
+        <label asp-for="Irk" class="form-label"></label>
+        <input asp-for="Irk" class="form-control" placeholder="Tekir, Golden..." />
+        <span asp-validation-for="Irk" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4 mb-3">
+        <label asp-for="DogumTarihi" class="form-label"></label>
+        <input asp-for="DogumTarihi" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control" max="@DateTime.Today.ToString("yyyy-MM-dd")" />
+        <span asp-validation-for="DogumTarihi" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4 mb-3">
+        <label asp-for="Kilo" class="form-label"></label>
+        <input asp-for="Kilo" class="form-control" inputmode="decimal" placeholder="4,2" />
+        <span asp-validation-for="Kilo" class="text-danger small"></span>
+    </div>
+</div>
+
+<div class="mb-3">
+    <label for="fotograf" class="form-label">Fotoğraf <span class="text-muted small">(isteğe bağlı, en fazla 2 MB)</span></label>
+    <input id="fotograf" name="fotograf" type="file" class="form-control" accept=".jpg,.jpeg,.png,.webp" />
+    <span class="text-danger small" data-valmsg-for="fotograf" data-valmsg-replace="true"></span>
+
+    @if (!string.IsNullOrEmpty(Model.FotografYolu))
+    {
+        <div class="d-flex align-items-center gap-3 mt-2">
+            <img src="@Model.FotografYolu" alt="@Model.Ad" class="rounded" style="width:72px;height:72px;object-fit:cover" />
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="fotografiKaldir" value="true" id="fotografiKaldir" />
+                <label class="form-check-label" for="fotografiKaldir">Mevcut fotoğrafı kaldır</label>
+            </div>
+        </div>
+    }
+</div>

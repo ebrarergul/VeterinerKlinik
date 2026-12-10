@@ -104,3 +104,27 @@ a:hover {
   background-color: var(--pati-yesil-acik);
   white-space: nowrap;
 }
+
+.hayvan-foto {
+  height: 190px;
+  object-fit: cover;
+  border-top-left-radius: .75rem;
+  border-top-right-radius: .75rem;
+}
+
+.hayvan-foto-bos {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 4.5rem;
+  background-color: var(--pati-yesil-acik);
+}
+
+.hayvan-kart {
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+
+.hayvan-kart:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 .5rem 1.25rem rgba(0, 0, 0, .08) !important;
+}

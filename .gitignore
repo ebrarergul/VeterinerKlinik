@@ -20,3 +20,6 @@ appsettings.*.local.json
 
 # mac
 .DS_Store
+
+# kullanıcıların yüklediği fotoğraflar
+wwwroot/uploads/

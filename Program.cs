@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
 using VeterinerKlinik.Data;
 using VeterinerKlinik.Models;
+using VeterinerKlinik.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -39,6 +40,9 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.LogoutPath = "/Hesap/Cikis";
     options.AccessDeniedPath = "/Hesap/ErisimEngellendi";
 });
+// iş kuralları servis katmanında, controller'lar bunları kullanıyor
+builder.Services.AddScoped<HayvanServisi>();
+
 builder.Services.AddControllersWithViews(options =>
 {
     // model binding hata mesajları varsayılan olarak ingilizce geliyor
@@ -76,7 +80,11 @@ else
     app.UseHsts();
 }
 
+app.UseStatusCodePagesWithReExecute("/Home/Durum/{0}");
 app.UseHttpsRedirection();
+
+// yüklenen hayvan fotoğrafları derleme sırasında olmadığı için MapStaticAssets bunları sunmuyor
+app.UseStaticFiles();
 
 // tarih ve para birimi türkçe görünsün (10.12.2026, 1.250,00 gibi)
 var turkce = new CultureInfo("tr-TR");

@@ -44,6 +44,9 @@
                             <li class="nav-item">
                                 <a class="nav-link" asp-area="" asp-controller="VeterinerPanel" asp-action="Index">Randevularım</a>
                             </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-area="" asp-controller="Hayvanlar" asp-action="Index">Hastalarım</a>
+                            </li>
                         }
 
                         @if (User.IsInRole(Roller.Admin))
@@ -54,6 +57,7 @@
                                     <li><a class="dropdown-item" asp-area="" asp-controller="Klinikler" asp-action="Index">Klinikler</a></li>
                                     <li><a class="dropdown-item" asp-area="" asp-controller="Hizmetler" asp-action="Index">Hizmetler</a></li>
                                     <li><a class="dropdown-item" asp-area="" asp-controller="Veterinerler" asp-action="Index">Veterinerler</a></li>
+                                    <li><a class="dropdown-item" asp-area="" asp-controller="Hayvanlar" asp-action="Index">Hayvanlar</a></li>
                                     <li><hr class="dropdown-divider" /></li>
                                     <li><a class="dropdown-item" asp-area="" asp-controller="Randevular" asp-action="Yonetim">Tüm Randevular</a></li>
                                 </ul>
