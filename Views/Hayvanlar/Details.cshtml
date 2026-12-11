@@ -126,7 +126,7 @@
                                     <td class="text-nowrap">@randevu.Baslangic.ToString("dd.MM.yyyy HH:mm")</td>
                                     <td>@randevu.Hizmet?.Ad</td>
                                     <td>@randevu.Veteriner?.AdSoyad</td>
-                                    <td>@randevu.Durum</td>
+                                    <td><span class="badge @randevu.Durum.RozetSinifi()">@randevu.Durum.Metin()</span></td>
                                 </tr>
                                 @if (!string.IsNullOrEmpty(randevu.MuayeneNotu))
                                 {

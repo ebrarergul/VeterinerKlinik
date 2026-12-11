@@ -42,6 +42,7 @@ builder.Services.ConfigureApplicationCookie(options =>
 });
 // iş kuralları servis katmanında, controller'lar bunları kullanıyor
 builder.Services.AddScoped<HayvanServisi>();
+builder.Services.AddScoped<RandevuServisi>();
 
 builder.Services.AddControllersWithViews(options =>
 {
