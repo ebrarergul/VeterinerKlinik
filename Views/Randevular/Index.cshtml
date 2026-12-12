@@ -1,0 +1,26 @@
+@model List<Randevu>
+@{
+    ViewData["Title"] = "Randevularım";
+    var simdi = DateTime.Now;
+    var yaklasan = Model.Where(r => r.Baslangic >= simdi).OrderBy(r => r.Baslangic).ToList();
+    var gecmis = Model.Where(r => r.Baslangic < simdi).ToList();
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">Randevularım</h2>
+    <a asp-action="Create" class="btn btn-success">+ Randevu Al</a>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <h5 class="card-title">Yaklaşan Randevular</h5>
+        <partial name="_RandevuTablosu" model="yaklasan" />
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <h5 class="card-title">Geçmiş Randevular</h5>
+        <partial name="_RandevuTablosu" model="gecmis" />
+    </div>
+</div>

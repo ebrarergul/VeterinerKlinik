@@ -108,7 +108,13 @@
 
         <div class="card shadow-sm">
             <div class="card-body">
-                <h5 class="card-title mb-3">📅 Randevu Geçmişi</h5>
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="card-title mb-0">📅 Randevu Geçmişi</h5>
+                    @if (duzenleyebilir)
+                    {
+                        <a asp-controller="Randevular" asp-action="Create" asp-route-hayvanId="@Model.Id" class="btn btn-sm btn-success">+ Randevu Al</a>
+                    }
+                </div>
                 <div class="table-responsive">
                     <table class="table align-middle mb-0">
                         <thead>
