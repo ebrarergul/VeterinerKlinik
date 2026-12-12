@@ -2,8 +2,10 @@
 @{
     ViewData["Title"] = "Randevularım";
     var simdi = DateTime.Now;
-    var yaklasan = Model.Where(r => r.Baslangic >= simdi).OrderBy(r => r.Baslangic).ToList();
-    var gecmis = Model.Where(r => r.Baslangic < simdi).ToList();
+    // iptal edilen ve reddedilen randevular tarihi gelmemiş olsa da aşağıda görünsün
+    bool aktif(Randevu r) => r.Durum == RandevuDurumu.Bekliyor || r.Durum == RandevuDurumu.Onaylandi;
+    var yaklasan = Model.Where(r => r.Baslangic >= simdi && aktif(r)).OrderBy(r => r.Baslangic).ToList();
+    var gecmis = Model.Where(r => r.Baslangic < simdi || !aktif(r)).ToList();
 }
 
 <div class="d-flex justify-content-between align-items-center mb-3">
@@ -20,7 +22,7 @@
 
 <div class="card shadow-sm">
     <div class="card-body">
-        <h5 class="card-title">Geçmiş Randevular</h5>
+        <h5 class="card-title">Geçmiş ve İptal Edilen Randevular</h5>
         <partial name="_RandevuTablosu" model="gecmis" />
     </div>
 </div>
