@@ -146,6 +146,49 @@ public class RandevuServisi(ApplicationDbContext db, HayvanServisi hayvanServisi
         return new(true, $"{hayvan.Ad} için {baslangic:dd.MM.yyyy HH\\:mm} tarihine {veteriner.AdSoyad} ile {hizmet.Ad} randevusu oluşturuldu. Onay bekliyor.", randevu);
     }
 
+    // kullanıcının görebileceği randevular, hayvanlardaki mantığın aynısı
+    public IQueryable<Randevu> ErisilebilirRandevular(ClaimsPrincipal kullanici)
+    {
+        var kullaniciId = kullanici.FindFirstValue(ClaimTypes.NameIdentifier);
+        var sorgu = db.Randevular
+            .Include(r => r.Hayvan).ThenInclude(h => h!.Sahip)
+            .Include(r => r.Hizmet)
+            .Include(r => r.Veteriner)
+            .AsQueryable();
+
+        if (kullanici.IsInRole(Roller.Admin))
+            return sorgu;
+
+        if (kullanici.IsInRole(Roller.Veteriner))
+            return sorgu.Where(r => r.Veteriner!.KullaniciId == kullaniciId);
+
+        return sorgu.Where(r => r.Hayvan!.SahipId == kullaniciId);
+    }
+
+    // hayvan sahibi kendi randevusunu, admin her randevuyu iptal edebilir
+    public async Task<RandevuSonucu> RandevuIptalEt(ClaimsPrincipal kullanici, int randevuId)
+    {
+        var kullaniciId = kullanici.FindFirstValue(ClaimTypes.NameIdentifier);
+        var randevu = await ErisilebilirRandevular(kullanici).FirstOrDefaultAsync(r => r.Id == randevuId);
+
+        if (randevu == null)
+            return new(false, "Randevu bulunamadı.");
+
+        if (!kullanici.IsInRole(Roller.Admin) && randevu.Hayvan!.SahipId != kullaniciId)
+            return new(false, "Bu randevuyu iptal etme yetkiniz yok.");
+
+        if (randevu.Durum is not (RandevuDurumu.Bekliyor or RandevuDurumu.Onaylandi))
+            return new(false, $"{randevu.Durum.Metin()} durumundaki randevu iptal edilemez.");
+
+        if (randevu.Baslangic <= DateTime.Now)
+            return new(false, "Başlamış veya geçmiş bir randevu iptal edilemez.");
+
+        randevu.Durum = RandevuDurumu.IptalEdildi;
+        await db.SaveChangesAsync();
+
+        return new(true, $"{randevu.Baslangic:dd.MM.yyyy HH\\:mm} tarihli randevu iptal edildi.", randevu);
+    }
+
     // çakışma olduğunda kullanıcıya aynı gün için birkaç boş saat öneriyorum
     private async Task<string> AlternatifMetni(int hizmetId, DateOnly tarih, int veterinerId)
     {
