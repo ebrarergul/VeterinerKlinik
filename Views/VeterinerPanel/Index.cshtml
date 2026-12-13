@@ -1,0 +1,74 @@
+@model List<Randevu>
+@{
+    var veteriner = (Veteriner)ViewBag.Veteriner;
+    ViewData["Title"] = "Veteriner Paneli";
+    var simdi = DateTime.Now;
+
+    var onayBekleyen = Model.Where(r => r.Durum == RandevuDurumu.Bekliyor && r.Baslangic > simdi).ToList();
+    var yaklasan = Model.Where(r => r.Durum == RandevuDurumu.Onaylandi && r.Baslangic > simdi).ToList();
+    var muayeneBekleyen = Model.Where(r => r.Durum == RandevuDurumu.Onaylandi && r.Baslangic <= simdi).ToList();
+    var tamamlanan = Model.Where(r => r.Durum == RandevuDurumu.Tamamlandi).OrderByDescending(r => r.Baslangic).Take(10).ToList();
+    var bugunkuler = Model.Count(r => r.Baslangic.Date == DateTime.Today && r.Durum == RandevuDurumu.Onaylandi);
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-0">Merhaba, @veteriner.AdSoyad</h2>
+        <div class="text-muted">Bugün @bugunkuler onaylı randevunuz var.</div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4 text-center">
+    <div class="col-6 col-md-3">
+        <div class="card shadow-sm h-100"><div class="card-body">
+            <div class="display-6">@onayBekleyen.Count</div><div class="text-muted small">Onay bekleyen</div>
+        </div></div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card shadow-sm h-100"><div class="card-body">
+            <div class="display-6">@yaklasan.Count</div><div class="text-muted small">Yaklaşan</div>
+        </div></div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card shadow-sm h-100"><div class="card-body">
+            <div class="display-6">@muayeneBekleyen.Count</div><div class="text-muted small">Not bekleyen</div>
+        </div></div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card shadow-sm h-100"><div class="card-body">
+            <div class="display-6">@Model.Count(r => r.Durum == RandevuDurumu.Tamamlandi)</div><div class="text-muted small">Tamamlanan</div>
+        </div></div>
+    </div>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <h5 class="card-title">⏳ Onay Bekleyen Randevular</h5>
+        <partial name="_PanelTablosu" model="onayBekleyen" view-data='new ViewDataDictionary(ViewData) { ["Islem"] = "onay" }' />
+    </div>
+</div>
+
+@if (muayeneBekleyen.Any())
+{
+    <div class="card shadow-sm mb-4 border-warning">
+        <div class="card-body">
+            <h5 class="card-title">🩺 Muayene Notu Bekleyenler</h5>
+            <p class="text-muted small">Saati geçmiş onaylı randevular. Muayene notunu girince randevu tamamlanmış olur.</p>
+            <partial name="_PanelTablosu" model="muayeneBekleyen" view-data='new ViewDataDictionary(ViewData) { ["Islem"] = "muayene" }' />
+        </div>
+    </div>
+}
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <h5 class="card-title">📅 Yaklaşan Onaylı Randevular</h5>
+        <partial name="_PanelTablosu" model="yaklasan" view-data='new ViewDataDictionary(ViewData) { ["Islem"] = "" }' />
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <h5 class="card-title">✅ Son Tamamlananlar</h5>
+        <partial name="_PanelTablosu" model="tamamlanan" view-data='new ViewDataDictionary(ViewData) { ["Islem"] = "not" }' />
+    </div>
+</div>

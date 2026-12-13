@@ -1,0 +1,68 @@
+@model List<Randevu>
+@{
+    var islem = (string)ViewData["Islem"]!;
+}
+
+<div class="table-responsive">
+    <table class="table align-middle mb-0">
+        <thead>
+            <tr>
+                <th>Tarih</th>
+                <th>Hasta</th>
+                <th>Sahibi</th>
+                <th>Hizmet</th>
+                <th>Durum</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var randevu in Model)
+            {
+                var geciken = randevu.Hayvan?.GecikmisAsiSayisi() ?? 0;
+                <tr>
+                    <td class="text-nowrap">
+                        <div>@randevu.Baslangic.ToString("dd.MM.yyyy")</div>
+                        <div class="small text-muted">@randevu.Baslangic.ToString("dddd HH:mm") - @randevu.Bitis.ToString("HH:mm")</div>
+                    </td>
+                    <td>
+                        <a asp-controller="Hayvanlar" asp-action="Details" asp-route-id="@randevu.HayvanId">@randevu.Hayvan?.TurEmojisi() @randevu.Hayvan?.Ad</a>
+                        <div class="small text-muted">@randevu.Hayvan?.Tur · @randevu.Hayvan?.YasMetni()</div>
+                        @if (geciken > 0)
+                        {
+                            <span class="badge text-bg-danger">@geciken gecikmiş aşı</span>
+                        }
+                    </td>
+                    <td>@randevu.Hayvan?.Sahip?.AdSoyad</td>
+                    <td>@randevu.Hizmet?.Ad</td>
+                    <td><span class="badge @randevu.Durum.RozetSinifi()">@randevu.Durum.Metin()</span></td>
+                    <td class="text-end text-nowrap">
+                        @if (islem == "onay")
+                        {
+                            <form asp-controller="Randevular" asp-action="DurumDegistir" asp-route-id="@randevu.Id" method="post" class="d-inline">
+                                <input type="hidden" name="durum" value="@RandevuDurumu.Onaylandi" />
+                                <button type="submit" class="btn btn-sm btn-success">Onayla</button>
+                            </form>
+                            <form asp-controller="Randevular" asp-action="DurumDegistir" asp-route-id="@randevu.Id" method="post" class="d-inline"
+                                  onsubmit="return confirm('Randevuyu reddetmek istediğinize emin misiniz?');">
+                                <input type="hidden" name="durum" value="@RandevuDurumu.Reddedildi" />
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Reddet</button>
+                            </form>
+                        }
+                        else if (islem == "muayene")
+                        {
+                            <a asp-action="Muayene" asp-route-id="@randevu.Id" class="btn btn-sm btn-success">Muayene Notu Gir</a>
+                        }
+                        else if (islem == "not")
+                        {
+                            <a asp-action="Muayene" asp-route-id="@randevu.Id" class="btn btn-sm btn-outline-secondary">Notu Gör / Düzenle</a>
+                        }
+                    </td>
+                </tr>
+            }
+            @if (!Model.Any())
+            {
+                <tr><td colspan="6" class="text-center text-muted py-3">Kayıt yok.</td></tr>
+            }
+        </tbody>
+    </table>
+</div>

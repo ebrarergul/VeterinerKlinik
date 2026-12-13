@@ -26,7 +26,10 @@ public static class VeriTohumlama
 
         // örnek veriler sadece veritabanı boşken eklensin
         if (await db.Klinikler.AnyAsync())
+        {
+            await OrnekRandevulariEkle(db);
             return;
+        }
 
         var klinik = new Klinik
         {
@@ -134,6 +137,61 @@ public static class VeriTohumlama
         db.Hayvanlar.AddRange(pamuk, karabas);
 
         await db.SaveChangesAsync();
+        await OrnekRandevulariEkle(db);
+    }
+
+    // panellerde gösterilecek kayıt olsun diye geçmiş tarihli birkaç randevu
+    private static async Task OrnekRandevulariEkle(ApplicationDbContext db)
+    {
+        if (await db.Randevular.AnyAsync(r => r.Baslangic < DateTime.Now))
+            return;
+
+        var pamuk = await db.Hayvanlar.FirstOrDefaultAsync(h => h.Ad == "Pamuk");
+        var karabas = await db.Hayvanlar.FirstOrDefaultAsync(h => h.Ad == "Karabaş");
+        var ayse = await db.Veterinerler.FirstOrDefaultAsync(v => v.AdSoyad == "Dr. Ayşe Demir");
+        var mehmet = await db.Veterinerler.FirstOrDefaultAsync(v => v.AdSoyad == "Dr. Mehmet Kaya");
+        var muayene = await db.Hizmetler.FirstOrDefaultAsync(h => h.Ad == "Genel Muayene");
+        var asi = await db.Hizmetler.FirstOrDefaultAsync(h => h.Ad == "Aşı Uygulaması");
+        var disTemizligi = await db.Hizmetler.FirstOrDefaultAsync(h => h.Ad == "Diş Temizliği");
+
+        if (pamuk == null || karabas == null || ayse == null || mehmet == null
+            || muayene == null || asi == null || disTemizligi == null)
+            return;
+
+        db.Randevular.AddRange(
+            GecmisRandevu(pamuk, muayene, ayse, GecmisGun(20, 10), RandevuDurumu.Tamamlandi,
+                "Genel durumu iyi. Mevsimsel tüy dökülmesi var, omega-3 takviyesi önerildi."),
+            GecmisRandevu(pamuk, asi, ayse, GecmisGun(60, 11), RandevuDurumu.Tamamlandi,
+                "Karma aşı yapıldı, aşı sonrası reaksiyon gözlenmedi."),
+            GecmisRandevu(karabas, disTemizligi, mehmet, GecmisGun(1, 14), RandevuDurumu.Onaylandi, null),
+            GecmisRandevu(karabas, muayene, mehmet, GecmisGun(30, 15), RandevuDurumu.Reddedildi, null));
+
+        await db.SaveChangesAsync();
+    }
+
+    private static Randevu GecmisRandevu(Hayvan hayvan, Hizmet hizmet, Veteriner veteriner, DateTime baslangic, RandevuDurumu durum, string? not)
+    {
+        return new Randevu
+        {
+            Hayvan = hayvan,
+            Hizmet = hizmet,
+            Veteriner = veteriner,
+            Baslangic = baslangic,
+            Bitis = baslangic.AddMinutes(hizmet.SureDakika),
+            Ucret = hizmet.Ucret,
+            Durum = durum,
+            MuayeneNotu = not,
+            OlusturulmaTarihi = baslangic.AddDays(-3)
+        };
+    }
+
+    // hafta sonuna denk gelirse cumaya çekiyorum
+    private static DateTime GecmisGun(int kacGunOnce, int saat)
+    {
+        var gun = DateTime.Today.AddDays(-kacGunOnce);
+        while (gun.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday)
+            gun = gun.AddDays(-1);
+        return gun.AddHours(saat);
     }
 
     private static async Task<Kullanici> KullaniciOlustur(UserManager<Kullanici> yonetici, string email, string sifre, string adSoyad, string rol)

@@ -1,0 +1,98 @@
+@model MuayeneViewModel
+@{
+    var randevu = (Randevu)ViewBag.Randevu;
+    var oncekiler = (List<Randevu>)ViewBag.OncekiMuayeneler;
+    var hayvan = randevu.Hayvan!;
+    ViewData["Title"] = "Muayene - " + hayvan.Ad;
+    var bugun = DateOnly.FromDateTime(DateTime.Today);
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">🩺 Muayene: @hayvan.Ad</h2>
+    <a asp-action="Index" class="btn btn-outline-secondary">Panele Dön</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card shadow-sm mb-4">
+            <div class="card-body">
+                <h5 class="card-title">Randevu</h5>
+                <dl class="row mb-0">
+                    <dt class="col-5">Tarih</dt>
+                    <dd class="col-7">@randevu.Baslangic.ToString("dd.MM.yyyy HH:mm")</dd>
+                    <dt class="col-5">Hizmet</dt>
+                    <dd class="col-7">@randevu.Hizmet?.Ad</dd>
+                    <dt class="col-5">Durum</dt>
+                    <dd class="col-7"><span class="badge @randevu.Durum.RozetSinifi()">@randevu.Durum.Metin()</span></dd>
+                </dl>
+            </div>
+        </div>
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">@hayvan.TurEmojisi() Hasta Bilgisi</h5>
+                <dl class="row mb-3">
+                    <dt class="col-5">Tür / Irk</dt>
+                    <dd class="col-7">@hayvan.Tur@(string.IsNullOrEmpty(hayvan.Irk) ? "" : " / " + hayvan.Irk)</dd>
+                    <dt class="col-5">Yaş</dt>
+                    <dd class="col-7">@hayvan.YasMetni()</dd>
+                    <dt class="col-5">Kilo</dt>
+                    <dd class="col-7">@hayvan.Kilo.ToString("0.#") kg</dd>
+                    <dt class="col-5">Sahibi</dt>
+                    <dd class="col-7">@hayvan.Sahip?.AdSoyad</dd>
+                </dl>
+                <h6>Aşılar</h6>
+                <ul class="list-unstyled small mb-0">
+                    @foreach (var asi in hayvan.AsiKayitlari.OrderByDescending(a => a.YapildigiTarih))
+                    {
+                        <li class="mb-1">
+                            <strong>@asi.AsiAdi</strong> · @asi.YapildigiTarih.ToString("dd.MM.yyyy")
+                            @if (asi.SonrakiDozTarihi < bugun)
+                            {
+                                <span class="badge text-bg-danger">gecikti</span>
+                            }
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card shadow-sm mb-4">
+            <div class="card-body">
+                <h5 class="card-title">Muayene Notu</h5>
+                <form asp-action="Muayene" method="post">
+                    <input type="hidden" asp-for="RandevuId" />
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
+                    <textarea asp-for="MuayeneNotu" class="form-control mb-2" rows="7"
+                              placeholder="Şikayet, bulgular, tanı, uygulanan tedavi ve öneriler..."></textarea>
+                    <span asp-validation-for="MuayeneNotu" class="text-danger small d-block mb-2"></span>
+                    <button type="submit" class="btn btn-success">
+                        @(randevu.Durum == RandevuDurumu.Tamamlandi ? "Notu Güncelle" : "Kaydet ve Muayeneyi Tamamla")
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">Önceki Muayeneler</h5>
+                @foreach (var onceki in oncekiler)
+                {
+                    <div class="border-start border-3 border-success ps-3 mb-3">
+                        <div class="small text-muted">@onceki.Baslangic.ToString("dd.MM.yyyy") · @onceki.Hizmet?.Ad · @onceki.Veteriner?.AdSoyad</div>
+                        <div>@onceki.MuayeneNotu</div>
+                    </div>
+                }
+                @if (!oncekiler.Any())
+                {
+                    <p class="text-muted mb-0">Önceki muayene kaydı yok.</p>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
