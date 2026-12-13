@@ -1,6 +1,7 @@
 @model IEnumerable<Randevu>
 @{
     var adminMi = User.IsInRole(Roller.Admin);
+    var onaylayabilir = adminMi || User.IsInRole(Roller.Veteriner);
 }
 
 <div class="table-responsive">
@@ -41,8 +42,20 @@
                     <td>@randevu.Veteriner?.AdSoyad</td>
                     <td class="text-end text-nowrap">@randevu.Ucret.ToString("N2") ₺</td>
                     <td><span class="badge @randevu.Durum.RozetSinifi()">@randevu.Durum.Metin()</span></td>
-                    <td class="text-end">
-                        @if (iptalEdilebilir)
+                    <td class="text-end text-nowrap">
+                        @if (onaylayabilir && randevu.Durum == RandevuDurumu.Bekliyor && randevu.Baslangic > DateTime.Now)
+                        {
+                            <form asp-controller="Randevular" asp-action="DurumDegistir" asp-route-id="@randevu.Id" method="post" class="d-inline">
+                                <input type="hidden" name="durum" value="@RandevuDurumu.Onaylandi" />
+                                <button type="submit" class="btn btn-sm btn-success">Onayla</button>
+                            </form>
+                            <form asp-controller="Randevular" asp-action="DurumDegistir" asp-route-id="@randevu.Id" method="post" class="d-inline"
+                                  onsubmit="return confirm('Randevuyu reddetmek istediğinize emin misiniz?');">
+                                <input type="hidden" name="durum" value="@RandevuDurumu.Reddedildi" />
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Reddet</button>
+                            </form>
+                        }
+                        else if (iptalEdilebilir)
                         {
                             <form asp-controller="Randevular" asp-action="Iptal" asp-route-id="@randevu.Id" method="post"
                                   onsubmit="return confirm('Randevuyu iptal etmek istediğinize emin misiniz?');">

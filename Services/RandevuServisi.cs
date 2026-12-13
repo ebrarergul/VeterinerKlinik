@@ -189,6 +189,54 @@ public class RandevuServisi(ApplicationDbContext db, HayvanServisi hayvanServisi
         return new(true, $"{randevu.Baslangic:dd.MM.yyyy HH\\:mm} tarihli randevu iptal edildi.", randevu);
     }
 
+    // onay / red / tamamlama sadece admin ve randevunun kendi hekimi tarafından yapılabilir
+    public async Task<RandevuSonucu> DurumDegistir(ClaimsPrincipal kullanici, int randevuId, RandevuDurumu yeniDurum, string? muayeneNotu = null)
+    {
+        var randevu = await ErisilebilirRandevular(kullanici).FirstOrDefaultAsync(r => r.Id == randevuId);
+        if (randevu == null)
+            return new(false, "Randevu bulunamadı.");
+
+        if (!kullanici.IsInRole(Roller.Admin) && !kullanici.IsInRole(Roller.Veteriner))
+            return new(false, "Randevu durumunu değiştirme yetkiniz yok.");
+
+        var eski = randevu.Durum;
+        var simdi = DateTime.Now;
+
+        // hangi durumdan hangisine geçilebileceğini burada sınırlıyorum
+        string? hata = yeniDurum switch
+        {
+            RandevuDurumu.Onaylandi when eski != RandevuDurumu.Bekliyor
+                => "Sadece bekleyen randevular onaylanabilir.",
+            RandevuDurumu.Onaylandi when randevu.Baslangic <= simdi
+                => "Saati geçmiş bir randevu onaylanamaz.",
+            RandevuDurumu.Reddedildi when eski is not (RandevuDurumu.Bekliyor or RandevuDurumu.Onaylandi)
+                => $"{eski.Metin()} durumundaki randevu reddedilemez.",
+            RandevuDurumu.Tamamlandi when eski is not (RandevuDurumu.Onaylandi or RandevuDurumu.Tamamlandi)
+                => "Sadece onaylanmış randevular tamamlanabilir.",
+            RandevuDurumu.Tamamlandi when randevu.Baslangic > simdi
+                => "Randevu saati gelmeden muayene tamamlanamaz.",
+            RandevuDurumu.Bekliyor or RandevuDurumu.IptalEdildi
+                => "Bu işlem buradan yapılamaz.",
+            _ => null
+        };
+        if (hata != null)
+            return new(false, hata);
+
+        randevu.Durum = yeniDurum;
+        if (yeniDurum == RandevuDurumu.Tamamlandi)
+            randevu.MuayeneNotu = string.IsNullOrWhiteSpace(muayeneNotu) ? null : muayeneNotu.Trim();
+
+        await db.SaveChangesAsync();
+
+        var mesaj = yeniDurum switch
+        {
+            RandevuDurumu.Onaylandi => "onaylandı",
+            RandevuDurumu.Reddedildi => "reddedildi",
+            _ => "tamamlandı, muayene notu kaydedildi"
+        };
+        return new(true, $"{randevu.Hayvan?.Ad} - {randevu.Baslangic:dd.MM.yyyy HH\\:mm} randevusu {mesaj}.", randevu);
+    }
+
     // çakışma olduğunda kullanıcıya aynı gün için birkaç boş saat öneriyorum
     private async Task<string> AlternatifMetni(int hizmetId, DateOnly tarih, int veterinerId)
     {

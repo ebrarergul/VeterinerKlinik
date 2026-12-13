@@ -106,13 +106,31 @@ public class RandevularController(
     }
 
     [Authorize(Roles = Roller.Admin)]
-    public async Task<IActionResult> Yonetim()
+    public async Task<IActionResult> Yonetim(RandevuDurumu? durum)
     {
-        var randevular = await randevuServisi.ErisilebilirRandevular(User)
-            .OrderByDescending(r => r.Baslangic)
-            .ToListAsync();
+        var sorgu = randevuServisi.ErisilebilirRandevular(User);
+        if (durum.HasValue)
+            sorgu = sorgu.Where(r => r.Durum == durum.Value);
 
+        ViewBag.SeciliDurum = durum;
+        ViewBag.BekleyenSayisi = await db.Randevular.CountAsync(r => r.Durum == RandevuDurumu.Bekliyor);
+
+        var randevular = await sorgu.OrderByDescending(r => r.Baslangic).ToListAsync();
         return View(randevular);
+    }
+
+    // admin tüm randevuları, veteriner sadece kendisininkileri onaylayıp reddedebilir (kontrol serviste)
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [Authorize(Roles = Roller.Admin + "," + Roller.Veteriner)]
+    public async Task<IActionResult> DurumDegistir(int id, RandevuDurumu durum)
+    {
+        var sonuc = await randevuServisi.DurumDegistir(User, id, durum);
+        TempData[sonuc.Basarili ? "Mesaj" : "Hata"] = sonuc.Mesaj;
+
+        return User.IsInRole(Roller.Admin)
+            ? RedirectToAction(nameof(Yonetim))
+            : RedirectToAction("Index", "VeterinerPanel");
     }
 
     private async Task FormListeleriniHazirla()

@@ -1,12 +1,32 @@
 @model List<Randevu>
 @{
     ViewData["Title"] = "Tüm Randevular";
+    var secili = (RandevuDurumu?)ViewBag.SeciliDurum;
+    var bekleyen = (int)ViewBag.BekleyenSayisi;
 }
 
 <div class="d-flex justify-content-between align-items-center mb-3">
     <h2 class="mb-0">Tüm Randevular</h2>
     <a asp-action="Create" class="btn btn-success">+ Randevu Oluştur</a>
 </div>
+
+<ul class="nav nav-pills mb-3 gap-1">
+    <li class="nav-item">
+        <a class="nav-link @(secili == null ? "active" : "")" asp-action="Yonetim">Tümü</a>
+    </li>
+    @foreach (var durum in Enum.GetValues<RandevuDurumu>())
+    {
+        <li class="nav-item">
+            <a class="nav-link @(secili == durum ? "active" : "")" asp-action="Yonetim" asp-route-durum="@durum">
+                @durum.Metin()
+                @if (durum == RandevuDurumu.Bekliyor && bekleyen > 0)
+                {
+                    <span class="badge text-bg-warning ms-1">@bekleyen</span>
+                }
+            </a>
+        </li>
+    }
+</ul>
 
 <div class="card shadow-sm">
     <div class="card-body">

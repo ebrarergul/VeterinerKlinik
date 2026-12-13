@@ -128,3 +128,11 @@ a:hover {
   transform: translateY(-3px);
   box-shadow: 0 .5rem 1.25rem rgba(0, 0, 0, .08) !important;
 }
+
+.nav-pills .nav-link {
+  color: var(--pati-yesil);
+}
+
+.nav-pills .nav-link.active {
+  background-color: var(--pati-yesil);
+}
