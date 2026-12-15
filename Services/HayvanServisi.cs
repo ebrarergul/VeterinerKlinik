@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using Microsoft.EntityFrameworkCore;
 using VeterinerKlinik.Data;
+using VeterinerKlinik.Dtos;
 using VeterinerKlinik.Models;
 
 namespace VeterinerKlinik.Services;
@@ -36,6 +37,24 @@ public class HayvanServisi(ApplicationDbContext db)
     public Task<bool> ErisebilirMi(ClaimsPrincipal kullanici, int hayvanId)
     {
         return ErisilebilirHayvanlar(kullanici).AnyAsync(h => h.Id == hayvanId);
+    }
+
+    // api ve mcp aracı aynı aşı takvimini kullanıyor
+    public async Task<AsiTakvimiDto?> AsiTakvimiGetir(ClaimsPrincipal kullanici, int hayvanId)
+    {
+        var hayvan = await HayvanGetir(kullanici, hayvanId);
+        if (hayvan == null)
+            return null;
+
+        var bugun = DateOnly.FromDateTime(DateTime.Today);
+        AsiDto Cevir(AsiKaydi a) => new(a.Id, a.AsiAdi, a.YapildigiTarih, a.SonrakiDozTarihi);
+
+        return new AsiTakvimiDto(
+            hayvan.Id,
+            hayvan.Ad,
+            hayvan.AsiKayitlari.OrderByDescending(a => a.YapildigiTarih).Select(Cevir).ToList(),
+            hayvan.AsiKayitlari.Where(a => a.SonrakiDozTarihi >= bugun).OrderBy(a => a.SonrakiDozTarihi).Select(Cevir).ToList(),
+            hayvan.AsiKayitlari.Where(a => a.SonrakiDozTarihi < bugun).OrderBy(a => a.SonrakiDozTarihi).Select(Cevir).ToList());
     }
 
     // hayvanın bilgilerini sadece sahibi ve admin değiştirebilir, veteriner sadece görüntüler

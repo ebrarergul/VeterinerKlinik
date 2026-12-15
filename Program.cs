@@ -39,6 +39,24 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.LoginPath = "/Hesap/Giris";
     options.LogoutPath = "/Hesap/Cikis";
     options.AccessDeniedPath = "/Hesap/ErisimEngellendi";
+
+    // api isteklerinde giriş sayfasına yönlendirmek yerine 401 / 403 dönsün
+    options.Events.OnRedirectToLogin = context =>
+    {
+        if (context.Request.Path.StartsWithSegments("/api"))
+            context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+        else
+            context.Response.Redirect(context.RedirectUri);
+        return Task.CompletedTask;
+    };
+    options.Events.OnRedirectToAccessDenied = context =>
+    {
+        if (context.Request.Path.StartsWithSegments("/api"))
+            context.Response.StatusCode = StatusCodes.Status403Forbidden;
+        else
+            context.Response.Redirect(context.RedirectUri);
+        return Task.CompletedTask;
+    };
 });
 // iş kuralları servis katmanında, controller'lar bunları kullanıyor
 builder.Services.AddScoped<HayvanServisi>();
@@ -81,7 +99,9 @@ else
     app.UseHsts();
 }
 
-app.UseStatusCodePagesWithReExecute("/Home/Durum/{0}");
+// hata sayfası sadece normal sayfalar için, api json döndürmeye devam etsin
+app.UseWhen(context => !context.Request.Path.StartsWithSegments("/api"),
+    sayfa => sayfa.UseStatusCodePagesWithReExecute("/Home/Durum/{0}"));
 app.UseHttpsRedirection();
 
 // yüklenen hayvan fotoğrafları derleme sırasında olmadığı için MapStaticAssets bunları sunmuyor
