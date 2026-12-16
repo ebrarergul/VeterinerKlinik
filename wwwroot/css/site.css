@@ -136,3 +136,15 @@ a:hover {
 .nav-pills .nav-link.active {
   background-color: var(--pati-yesil);
 }
+
+.panel-kart {
+  transition: transform .15s ease;
+}
+
+a .panel-kart:hover {
+  transform: translateY(-2px);
+}
+
+.rapor-cubugu {
+  background-color: var(--pati-yesil);
+}

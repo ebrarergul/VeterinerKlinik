@@ -1,0 +1,168 @@
+@model List<Randevu>
+@{
+    ViewData["Title"] = "Yönetim Paneli";
+    var ayBasi = (DateOnly)ViewBag.AyBasi;
+    var aySonu = (DateOnly)ViewBag.AySonu;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-0">Yönetim Paneli</h2>
+        <div class="text-muted">@DateTime.Today.ToString("d MMMM yyyy dddd")</div>
+    </div>
+    <a asp-controller="Randevular" asp-action="Create" class="btn btn-success">+ Randevu Oluştur</a>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <a asp-controller="Randevular" asp-action="Yonetim" asp-route-durum="Bekliyor" class="text-decoration-none">
+            <div class="card shadow-sm h-100 panel-kart border-warning">
+                <div class="card-body">
+                    <div class="text-muted small">Onay bekleyen</div>
+                    <div class="display-6 fw-semibold">@ViewBag.BekleyenSayisi</div>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card shadow-sm h-100 panel-kart">
+            <div class="card-body">
+                <div class="text-muted small">Bugünkü randevular</div>
+                <div class="display-6 fw-semibold">@ViewBag.BugunkuSayisi</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <a asp-controller="Hayvanlar" asp-action="Index" class="text-decoration-none">
+            <div class="card shadow-sm h-100 panel-kart">
+                <div class="card-body">
+                    <div class="text-muted small">Kayıtlı hayvan / üye</div>
+                    <div class="display-6 fw-semibold">@ViewBag.HayvanSayisi <span class="fs-5 text-muted">/ @ViewBag.UyeSayisi</span></div>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card shadow-sm h-100 panel-kart">
+            <div class="card-body">
+                <div class="text-muted small">Bu ayın cirosu</div>
+                <div class="display-6 fw-semibold">@(((decimal)ViewBag.BuAyCiro).ToString("N0")) ₺</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <h5 class="card-title mb-0">⏳ Onay Bekleyen Randevular</h5>
+            <a asp-controller="Randevular" asp-action="Yonetim" asp-route-durum="Bekliyor" class="small">Tümünü gör</a>
+        </div>
+        <partial name="~/Views/Randevular/_RandevuTablosu.cshtml" model="Model" />
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+            <div>
+                <h5 class="card-title mb-0">📊 Hizmet Bazlı Randevu ve Ciro Raporu</h5>
+                <div class="small text-muted">Veriler <code>/api/raporlar/hizmetler</code> REST API ucundan yükleniyor.</div>
+            </div>
+            <div class="d-flex flex-wrap gap-2 align-items-end">
+                <div>
+                    <label for="raporBaslangic" class="form-label small mb-1">Başlangıç</label>
+                    <input id="raporBaslangic" type="date" class="form-control form-control-sm" value="@ayBasi.ToString("yyyy-MM-dd")" />
+                </div>
+                <div>
+                    <label for="raporBitis" class="form-label small mb-1">Bitiş</label>
+                    <input id="raporBitis" type="date" class="form-control form-control-sm" value="@aySonu.ToString("yyyy-MM-dd")" />
+                </div>
+                <button id="raporButonu" type="button" class="btn btn-sm btn-success">Getir</button>
+                <button id="tumZamanButonu" type="button" class="btn btn-sm btn-outline-secondary">Tüm zamanlar</button>
+            </div>
+        </div>
+
+        <div id="raporHata" class="alert alert-danger d-none"></div>
+
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Hizmet</th>
+                        <th class="text-center">Randevu</th>
+                        <th class="text-center">Tamamlanan</th>
+                        <th class="text-end">Ciro</th>
+                        <th style="width:35%"></th>
+                    </tr>
+                </thead>
+                <tbody id="raporGovdesi">
+                    <tr><td colspan="5" class="text-center text-muted py-3">Yükleniyor...</td></tr>
+                </tbody>
+                <tfoot id="raporToplam"></tfoot>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(function () {
+            var paraBicimi = new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY' });
+
+            function raporuYukle(parametreler) {
+                $('#raporHata').addClass('d-none');
+                $('#raporGovdesi').html('<tr><td colspan="5" class="text-center text-muted py-3">Yükleniyor...</td></tr>');
+                $('#raporToplam').empty();
+
+                $.getJSON('/api/raporlar/hizmetler', parametreler)
+                    .done(function (satirlar) {
+                        var $govde = $('#raporGovdesi').empty();
+                        if (satirlar.length === 0) {
+                            $govde.html('<tr><td colspan="5" class="text-center text-muted py-3">Bu aralıkta randevu yok.</td></tr>');
+                            return;
+                        }
+
+                        var enYuksek = Math.max.apply(null, satirlar.map(function (s) { return s.ciro; })) || 1;
+                        var toplamRandevu = 0, toplamTamamlanan = 0, toplamCiro = 0;
+
+                        satirlar.forEach(function (s) {
+                            toplamRandevu += s.randevuSayisi;
+                            toplamTamamlanan += s.tamamlananSayisi;
+                            toplamCiro += s.ciro;
+
+                            var $cubuk = $('<div class="progress" style="height:10px"></div>')
+                                .append($('<div class="progress-bar rapor-cubugu"></div>').css('width', (s.ciro / enYuksek * 100) + '%'));
+
+                            $('<tr></tr>')
+                                .append($('<td class="fw-semibold"></td>').text(s.hizmet))
+                                .append($('<td class="text-center"></td>').text(s.randevuSayisi))
+                                .append($('<td class="text-center"></td>').text(s.tamamlananSayisi))
+                                .append($('<td class="text-end text-nowrap"></td>').text(paraBicimi.format(s.ciro)))
+                                .append($('<td></td>').append($cubuk))
+                                .appendTo($govde);
+                        });
+
+                        $('#raporToplam').html(
+                            '<tr class="fw-semibold"><td>Toplam</td><td class="text-center">' + toplamRandevu +
+                            '</td><td class="text-center">' + toplamTamamlanan +
+                            '</td><td class="text-end text-nowrap">' + paraBicimi.format(toplamCiro) + '</td><td></td></tr>');
+                    })
+                    .fail(function (xhr) {
+                        var mesaj = (xhr.responseJSON && xhr.responseJSON.mesaj) || ('Rapor yüklenemedi (HTTP ' + xhr.status + ').');
+                        $('#raporHata').text(mesaj).removeClass('d-none');
+                        $('#raporGovdesi').empty();
+                    });
+            }
+
+            $('#raporButonu').on('click', function () {
+                raporuYukle({ baslangic: $('#raporBaslangic').val(), bitis: $('#raporBitis').val() });
+            });
+            $('#tumZamanButonu').on('click', function () {
+                raporuYukle({});
+            });
+
+            raporuYukle({});
+        });
+    </script>
+}

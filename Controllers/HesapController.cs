@@ -72,6 +72,13 @@ public class HesapController(UserManager<Kullanici> kullaniciYoneticisi, SignInM
             if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
                 return Redirect(returnUrl);
 
+            // rolüne göre ilgili panele yönlendir
+            var kullanici = await kullaniciYoneticisi.FindByEmailAsync(model.Email);
+            if (kullanici != null && await kullaniciYoneticisi.IsInRoleAsync(kullanici, Roller.Admin))
+                return RedirectToAction("Index", "Admin");
+            if (kullanici != null && await kullaniciYoneticisi.IsInRoleAsync(kullanici, Roller.Veteriner))
+                return RedirectToAction("Index", "VeterinerPanel");
+
             return RedirectToAction("Index", "Home");
         }
 
