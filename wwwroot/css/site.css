@@ -148,3 +148,8 @@ a .panel-kart:hover {
 .rapor-cubugu {
   background-color: var(--pati-yesil);
 }
+
+.navbar-dark .navbar-nav .nav-link.active {
+  color: #fff;
+  font-weight: 600;
+}
