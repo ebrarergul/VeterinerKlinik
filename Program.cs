@@ -1,8 +1,10 @@
 using System.Globalization;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
 using VeterinerKlinik.Data;
+using VeterinerKlinik.Mcp;
 using VeterinerKlinik.Models;
 using VeterinerKlinik.Services;
 
@@ -62,6 +64,21 @@ builder.Services.ConfigureApplicationCookie(options =>
 builder.Services.AddScoped<HayvanServisi>();
 builder.Services.AddScoped<RandevuServisi>();
 
+// mcp istemcileri cookie yerine kişisel anahtarla bağlanıyor
+builder.Services.AddAuthentication()
+    .AddScheme<AuthenticationSchemeOptions, McpKimlikDogrulama>(McpKimlikDogrulama.SemaAdi, _ => { });
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("Mcp", policy => policy
+        .AddAuthenticationSchemes(McpKimlikDogrulama.SemaAdi)
+        .RequireAuthenticatedUser());
+});
+
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddMcpServer()
+    .WithHttpTransport(options => options.Stateless = true)
+    .WithTools<KlinikAraclari>();
+
 builder.Services.AddControllersWithViews(options =>
 {
     // model binding hata mesajları varsayılan olarak ingilizce geliyor
@@ -100,7 +117,7 @@ else
 }
 
 // hata sayfası sadece normal sayfalar için, api json döndürmeye devam etsin
-app.UseWhen(context => !context.Request.Path.StartsWithSegments("/api"),
+app.UseWhen(context => !context.Request.Path.StartsWithSegments("/api") && !context.Request.Path.StartsWithSegments("/mcp"),
     sayfa => sayfa.UseStatusCodePagesWithReExecute("/Home/Durum/{0}"));
 app.UseHttpsRedirection();
 
@@ -127,6 +144,9 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
+
+// mcp ucu, anahtar olmadan çağrılırsa 401 döner
+app.MapMcp("/mcp").RequireAuthorization("Mcp");
 
 app.MapRazorPages()
    .WithStaticAssets();
