@@ -52,6 +52,10 @@ public class HesapController(UserManager<Kullanici> kullaniciYoneticisi, SignInM
     [HttpGet]
     public IActionResult Giris(string? returnUrl = null)
     {
+        // zaten giriş yapmış biri giriş formunu açarsa form oturuma bağlı kalıp hata veriyor
+        if (User.Identity?.IsAuthenticated == true)
+            return RedirectToAction("Index", "Home");
+
         ViewData["ReturnUrl"] = returnUrl;
         return View();
     }

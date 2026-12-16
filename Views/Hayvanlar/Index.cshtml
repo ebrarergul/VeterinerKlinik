@@ -1,6 +1,8 @@
 @model IEnumerable<Hayvan>
 @{
-    ViewData["Title"] = User.IsInRole(Roller.Uye) ? "Hayvanlarım" : "Hayvanlar";
+    ViewData["Title"] = User.IsInRole(Roller.Uye) ? "Hayvanlarım"
+                      : User.IsInRole(Roller.Veteriner) ? "Hastalarım"
+                      : "Hayvanlar";
     var ekleyebilir = User.IsInRole(Roller.Uye) || User.IsInRole(Roller.Admin);
 }
 

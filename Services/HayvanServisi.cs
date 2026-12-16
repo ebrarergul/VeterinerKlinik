@@ -17,9 +17,11 @@ public class HayvanServisi(ApplicationDbContext db)
         if (kullanici.IsInRole(Roller.Admin))
             return db.Hayvanlar;
 
-        // veteriner sadece kendisinden randevu alınmış hayvanları görebilir
+        // veteriner sadece kendisinden randevu alınmış hayvanları görebilir, iptal edilen veya reddedilen randevu sayılmaz
         if (kullanici.IsInRole(Roller.Veteriner))
-            return db.Hayvanlar.Where(h => h.Randevular.Any(r => r.Veteriner!.KullaniciId == kullaniciId));
+            return db.Hayvanlar.Where(h => h.Randevular.Any(r => r.Veteriner!.KullaniciId == kullaniciId
+                                                              && r.Durum != RandevuDurumu.IptalEdildi
+                                                              && r.Durum != RandevuDurumu.Reddedildi));
 
         // üye sadece kendi hayvanlarını görebilir
         return db.Hayvanlar.Where(h => h.SahipId == kullaniciId);
