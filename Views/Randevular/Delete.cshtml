@@ -1,0 +1,27 @@
+@model Randevu
+@{
+    ViewData["Title"] = "Randevu Sil";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card shadow-sm border-danger">
+            <div class="card-body p-4">
+                <h3 class="mb-3 text-danger">Randevu Sil</h3>
+                <p>
+                    <strong>@Model.Hayvan?.Ad</strong> için @Model.Baslangic.ToString("dd.MM.yyyy HH:mm") tarihli
+                    <strong>@Model.Hizmet?.Ad</strong> randevusunu (@Model.Veteriner?.AdSoyad) kalıcı olarak silmek istediğinize emin misiniz?
+                </p>
+                <div class="alert alert-warning">
+                    Silinen randevu raporlardan ve hayvanın geçmişinden de kalkar. Sadece hatalı açılmış kayıtlar için kullanın,
+                    diğer durumlarda iptal etmeniz önerilir.
+                </div>
+
+                <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-flex gap-2">
+                    <button type="submit" class="btn btn-danger">Evet, Sil</button>
+                    <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Vazgeç</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

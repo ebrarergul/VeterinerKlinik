@@ -15,7 +15,7 @@ public class RandevuServisi(ApplicationDbContext db, HayvanServisi hayvanServisi
     // boş saatler 15 dakikalık aralıklarla listeleniyor
     private const int AdimDakika = 15;
 
-    public async Task<List<UygunSaat>> UygunSaatleriGetir(int hizmetId, DateOnly tarih, int? veterinerId = null)
+    public async Task<List<UygunSaat>> UygunSaatleriGetir(int hizmetId, DateOnly tarih, int? veterinerId = null, int? haricRandevuId = null)
     {
         var hizmet = await db.Hizmetler
             .Include(h => h.Veterinerler)
@@ -38,6 +38,7 @@ public class RandevuServisi(ApplicationDbContext db, HayvanServisi hayvanServisi
         // reddedilen ve iptal edilen randevular saati meşgul etmez
         var doluRandevular = await db.Randevular
             .Where(r => idler.Contains(r.VeterinerId)
+                     && r.Id != haricRandevuId
                      && r.Durum != RandevuDurumu.Reddedildi && r.Durum != RandevuDurumu.IptalEdildi
                      && r.Baslangic < gunSonu && r.Bitis > gunBasi)
             .ToListAsync();
@@ -78,26 +79,104 @@ public class RandevuServisi(ApplicationDbContext db, HayvanServisi hayvanServisi
         if (hayvan == null || !hayvanServisi.BilgileriDuzenleyebilir(kullanici, hayvan))
             return new(false, "Hayvan bulunamadı.");
 
+        var kontrol = await UygunlukKontrolu(hayvan, hizmetId, veterinerId, baslangic, haricRandevuId: null);
+        if (kontrol.Hata != null)
+            return new(false, kontrol.Hata);
+
+        var randevu = new Randevu
+        {
+            HayvanId = hayvanId,
+            HizmetId = hizmetId,
+            VeterinerId = veterinerId,
+            Baslangic = kontrol.Baslangic,
+            Bitis = kontrol.Bitis,
+            Ucret = kontrol.Hizmet!.Ucret,
+            Durum = RandevuDurumu.Bekliyor,
+            OlusturulmaTarihi = DateTime.Now
+        };
+
+        db.Randevular.Add(randevu);
+        await db.SaveChangesAsync();
+
+        return new(true, $"{hayvan.Ad} için {randevu.Baslangic:dd.MM.yyyy HH\\:mm} tarihine {kontrol.Veteriner!.AdSoyad} ile {kontrol.Hizmet.Ad} randevusu oluşturuldu. Onay bekliyor.", randevu);
+    }
+
+    // saat, hekim ya da hizmet değişince randevu yeniden onaya düşüyor
+    public async Task<RandevuSonucu> RandevuGuncelle(ClaimsPrincipal kullanici, int randevuId, int hizmetId, int veterinerId, DateTime baslangic)
+    {
+        var randevu = await ErisilebilirRandevular(kullanici).FirstOrDefaultAsync(r => r.Id == randevuId);
+        if (randevu == null)
+            return new(false, "Randevu bulunamadı.");
+
+        var hayvan = await hayvanServisi.HayvanGetir(kullanici, randevu.HayvanId);
+        if (hayvan == null || !hayvanServisi.BilgileriDuzenleyebilir(kullanici, hayvan))
+            return new(false, "Bu randevuyu değiştirme yetkiniz yok.");
+
+        if (!Degistirilebilir(randevu))
+            return new(false, $"{randevu.Durum.Metin()} durumundaki ya da saati geçmiş randevu değiştirilemez.");
+
+        // kendi eski saati çakışma sayılmasın diye bu randevuyu hariç tutuyorum
+        var kontrol = await UygunlukKontrolu(hayvan, hizmetId, veterinerId, baslangic, haricRandevuId: randevuId);
+        if (kontrol.Hata != null)
+            return new(false, kontrol.Hata);
+
+        randevu.HizmetId = hizmetId;
+        randevu.VeterinerId = veterinerId;
+        randevu.Baslangic = kontrol.Baslangic;
+        randevu.Bitis = kontrol.Bitis;
+        randevu.Ucret = kontrol.Hizmet!.Ucret;
+        randevu.Durum = RandevuDurumu.Bekliyor;
+        await db.SaveChangesAsync();
+
+        return new(true, $"Randevu {randevu.Baslangic:dd.MM.yyyy HH\\:mm} olarak güncellendi ve tekrar onaya gönderildi.", randevu);
+    }
+
+    // kalıcı silme sadece admin için, üyeler iptal ediyor
+    public async Task<RandevuSonucu> RandevuSil(ClaimsPrincipal kullanici, int randevuId)
+    {
+        if (!kullanici.IsInRole(Roller.Admin))
+            return new(false, "Randevu silme yetkiniz yok.");
+
+        var randevu = await db.Randevular.FindAsync(randevuId);
+        if (randevu == null)
+            return new(false, "Randevu bulunamadı.");
+
+        db.Randevular.Remove(randevu);
+        await db.SaveChangesAsync();
+        return new(true, "Randevu kalıcı olarak silindi.");
+    }
+
+    public static bool Degistirilebilir(Randevu randevu) =>
+        randevu.Baslangic > DateTime.Now
+        && (randevu.Durum == RandevuDurumu.Bekliyor || randevu.Durum == RandevuDurumu.Onaylandi);
+
+    private record UygunlukSonucu(string? Hata, Hizmet? Hizmet, Veteriner? Veteriner, DateTime Baslangic, DateTime Bitis);
+
+    // oluşturma ve güncellemenin ortak kuralları
+    private async Task<UygunlukSonucu> UygunlukKontrolu(Hayvan hayvan, int hizmetId, int veterinerId, DateTime baslangic, int? haricRandevuId)
+    {
+        UygunlukSonucu Hata(string mesaj) => new(mesaj, null, null, baslangic, baslangic);
+
         var hizmet = await db.Hizmetler.FindAsync(hizmetId);
         if (hizmet == null)
-            return new(false, "Hizmet bulunamadı.");
+            return Hata("Hizmet bulunamadı.");
 
         var veteriner = await db.Veterinerler
             .Include(v => v.Hizmetler)
             .Include(v => v.CalismaSaatleri)
             .FirstOrDefaultAsync(v => v.Id == veterinerId);
         if (veteriner == null)
-            return new(false, "Veteriner bulunamadı.");
+            return Hata("Veteriner bulunamadı.");
 
         if (!veteriner.Hizmetler.Any(h => h.Id == hizmetId))
-            return new(false, $"{veteriner.AdSoyad} \"{hizmet.Ad}\" hizmetini vermiyor.");
+            return Hata($"{veteriner.AdSoyad} \"{hizmet.Ad}\" hizmetini vermiyor.");
 
         // saniyeleri sıfırla, 14:00:37 gibi saatler gelmesin
         baslangic = new DateTime(baslangic.Year, baslangic.Month, baslangic.Day, baslangic.Hour, baslangic.Minute, 0);
         var bitis = baslangic.AddMinutes(hizmet.SureDakika);
 
         if (baslangic <= DateTime.Now)
-            return new(false, "Geçmiş bir saate randevu alınamaz.");
+            return Hata("Geçmiş bir saate randevu alınamaz.");
 
         // hizmet süresinin tamamı hekimin çalışma saatleri içinde kalmalı
         var gun = DateOnly.FromDateTime(baslangic);
@@ -106,44 +185,32 @@ public class RandevuServisi(ApplicationDbContext db, HayvanServisi hayvanServisi
         var mesaideMi = bitis.Date == baslangic.Date
                      && veteriner.CalismaSaatleri.Any(c => c.Gun == baslangic.DayOfWeek && c.Baslangic <= bas && bit <= c.Bitis);
         if (!mesaideMi)
-            return new(false, $"{veteriner.AdSoyad} {baslangic:dd.MM.yyyy} {bas:HH\\:mm} - {bit:HH\\:mm} arasında çalışmıyor. " + await AlternatifMetni(hizmetId, gun, veterinerId));
+            return Hata($"{veteriner.AdSoyad} {baslangic:dd.MM.yyyy} {bas:HH\\:mm} - {bit:HH\\:mm} arasında çalışmıyor. "
+                        + await AlternatifMetni(hizmetId, gun, veterinerId, haricRandevuId));
 
         // iki aralık çakışır: biri bitmeden diğeri başlıyorsa
         var hekimCakismasi = await db.Randevular
             .Include(r => r.Hizmet)
             .Where(r => r.VeterinerId == veterinerId
+                     && r.Id != haricRandevuId
                      && r.Durum != RandevuDurumu.Reddedildi && r.Durum != RandevuDurumu.IptalEdildi
                      && baslangic < r.Bitis && r.Baslangic < bitis)
             .FirstOrDefaultAsync();
         if (hekimCakismasi != null)
-            return new(false, $"{veteriner.AdSoyad} {hekimCakismasi.Baslangic:HH\\:mm} - {hekimCakismasi.Bitis:HH\\:mm} arasında başka bir randevuda " +
-                              $"({hekimCakismasi.Hizmet?.Ad}). Seçtiğiniz {hizmet.Ad} {hizmet.SureDakika} dakika sürdüğü için bu saate sığmıyor. " +
-                              await AlternatifMetni(hizmetId, gun, veterinerId));
+            return Hata($"{veteriner.AdSoyad} {hekimCakismasi.Baslangic:HH\\:mm} - {hekimCakismasi.Bitis:HH\\:mm} arasında başka bir randevuda " +
+                        $"({hekimCakismasi.Hizmet?.Ad}). Seçtiğiniz {hizmet.Ad} {hizmet.SureDakika} dakika sürdüğü için bu saate sığmıyor. " +
+                        await AlternatifMetni(hizmetId, gun, veterinerId, haricRandevuId));
 
         // aynı hayvan aynı anda iki yerde olamaz
         var hayvanCakismasi = await db.Randevular
-            .AnyAsync(r => r.HayvanId == hayvanId
+            .AnyAsync(r => r.HayvanId == hayvan.Id
+                        && r.Id != haricRandevuId
                         && r.Durum != RandevuDurumu.Reddedildi && r.Durum != RandevuDurumu.IptalEdildi
                         && baslangic < r.Bitis && r.Baslangic < bitis);
         if (hayvanCakismasi)
-            return new(false, $"{hayvan.Ad} için bu saatlerde zaten bir randevu var.");
+            return Hata($"{hayvan.Ad} için bu saatlerde zaten bir randevu var.");
 
-        var randevu = new Randevu
-        {
-            HayvanId = hayvanId,
-            HizmetId = hizmetId,
-            VeterinerId = veterinerId,
-            Baslangic = baslangic,
-            Bitis = bitis,
-            Ucret = hizmet.Ucret,
-            Durum = RandevuDurumu.Bekliyor,
-            OlusturulmaTarihi = DateTime.Now
-        };
-
-        db.Randevular.Add(randevu);
-        await db.SaveChangesAsync();
-
-        return new(true, $"{hayvan.Ad} için {baslangic:dd.MM.yyyy HH\\:mm} tarihine {veteriner.AdSoyad} ile {hizmet.Ad} randevusu oluşturuldu. Onay bekliyor.", randevu);
+        return new(null, hizmet, veteriner, baslangic, bitis);
     }
 
     // kullanıcının görebileceği randevular, hayvanlardaki mantığın aynısı
@@ -238,9 +305,9 @@ public class RandevuServisi(ApplicationDbContext db, HayvanServisi hayvanServisi
     }
 
     // çakışma olduğunda kullanıcıya aynı gün için birkaç boş saat öneriyorum
-    private async Task<string> AlternatifMetni(int hizmetId, DateOnly tarih, int veterinerId)
+    private async Task<string> AlternatifMetni(int hizmetId, DateOnly tarih, int veterinerId, int? haricRandevuId = null)
     {
-        var bosSaatler = (await UygunSaatleriGetir(hizmetId, tarih, veterinerId)).Take(3).ToList();
+        var bosSaatler = (await UygunSaatleriGetir(hizmetId, tarih, veterinerId, haricRandevuId)).Take(3).ToList();
         if (bosSaatler.Count == 0)
             return "Bu hekimin o gün için uygun saati kalmadı.";
 

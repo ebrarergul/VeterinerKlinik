@@ -21,7 +21,7 @@
                 var geciken = randevu.Hayvan?.GecikmisAsiSayisi() ?? 0;
                 <tr>
                     <td class="text-nowrap">
-                        <div>@randevu.Baslangic.ToString("dd.MM.yyyy")</div>
+                        <a asp-controller="Randevular" asp-action="Details" asp-route-id="@randevu.Id">@randevu.Baslangic.ToString("dd.MM.yyyy")</a>
                         <div class="small text-muted">@randevu.Baslangic.ToString("dddd HH:mm") - @randevu.Bitis.ToString("HH:mm")</div>
                     </td>
                     <td>

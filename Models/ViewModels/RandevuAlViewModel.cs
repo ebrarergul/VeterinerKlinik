@@ -4,6 +4,9 @@ namespace VeterinerKlinik.Models.ViewModels;
 
 public class RandevuAlViewModel
 {
+    // doluysa form düzenleme modunda çalışıyor
+    public int? RandevuId { get; set; }
+
     [Required(ErrorMessage = "Hayvan seçin.")]
     [Display(Name = "Hayvan")]
     public int? HayvanId { get; set; }

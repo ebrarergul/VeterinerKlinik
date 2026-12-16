@@ -67,11 +67,101 @@ public class RandevularController(
         return View(model);
     }
 
+    public async Task<IActionResult> Details(int id)
+    {
+        // başkasının randevusunun id'si yazılırsa servis bulamıyor, 404 dönüyor
+        var randevu = await randevuServisi.ErisilebilirRandevular(User).FirstOrDefaultAsync(r => r.Id == id);
+        if (randevu == null)
+            return NotFound();
+
+        return View(randevu);
+    }
+
+    [Authorize(Roles = Roller.Uye + "," + Roller.Admin)]
+    public async Task<IActionResult> Edit(int id)
+    {
+        var randevu = await randevuServisi.ErisilebilirRandevular(User).FirstOrDefaultAsync(r => r.Id == id);
+        if (randevu == null)
+            return NotFound();
+
+        if (!RandevuServisi.Degistirilebilir(randevu))
+        {
+            TempData["Hata"] = "Bu randevu artık değiştirilemez.";
+            return RedirectToAction(nameof(Details), new { id });
+        }
+
+        var model = new RandevuAlViewModel
+        {
+            RandevuId = randevu.Id,
+            HayvanId = randevu.HayvanId,
+            HizmetId = randevu.HizmetId,
+            Tarih = DateOnly.FromDateTime(randevu.Baslangic),
+            VeterinerId = randevu.VeterinerId,
+            Baslangic = randevu.Baslangic
+        };
+
+        await FormListeleriniHazirla();
+        ViewBag.Randevu = randevu;
+        return View("Create", model);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [Authorize(Roles = Roller.Uye + "," + Roller.Admin)]
+    public async Task<IActionResult> Edit(int id, RandevuAlViewModel model)
+    {
+        if (id != model.RandevuId)
+            return BadRequest();
+
+        // hayvan değiştirilemiyor, o yüzden formdan gelen hayvan dikkate alınmıyor
+        ModelState.Remove(nameof(model.HayvanId));
+
+        if (ModelState.IsValid)
+        {
+            var sonuc = await randevuServisi.RandevuGuncelle(User, id, model.HizmetId!.Value, model.VeterinerId!.Value, model.Baslangic!.Value);
+            if (sonuc.Basarili)
+            {
+                TempData["Mesaj"] = sonuc.Mesaj;
+                return RedirectToAction(nameof(Details), new { id });
+            }
+            ModelState.AddModelError(string.Empty, sonuc.Mesaj);
+        }
+
+        var randevu = await randevuServisi.ErisilebilirRandevular(User).FirstOrDefaultAsync(r => r.Id == id);
+        if (randevu == null)
+            return NotFound();
+
+        model.HayvanId = randevu.HayvanId;
+        await FormListeleriniHazirla();
+        ViewBag.Randevu = randevu;
+        return View("Create", model);
+    }
+
+    [Authorize(Roles = Roller.Admin)]
+    public async Task<IActionResult> Delete(int id)
+    {
+        var randevu = await randevuServisi.ErisilebilirRandevular(User).FirstOrDefaultAsync(r => r.Id == id);
+        if (randevu == null)
+            return NotFound();
+
+        return View(randevu);
+    }
+
+    [HttpPost, ActionName("Delete")]
+    [ValidateAntiForgeryToken]
+    [Authorize(Roles = Roller.Admin)]
+    public async Task<IActionResult> DeleteConfirmed(int id)
+    {
+        var sonuc = await randevuServisi.RandevuSil(User, id);
+        TempData[sonuc.Basarili ? "Mesaj" : "Hata"] = sonuc.Mesaj;
+        return RedirectToAction(nameof(Yonetim));
+    }
+
     // randevu formundaki saat listesi bu adresten json olarak yükleniyor
     [HttpGet]
-    public async Task<IActionResult> UygunSaatler(int hizmetId, DateOnly tarih)
+    public async Task<IActionResult> UygunSaatler(int hizmetId, DateOnly tarih, int? haricRandevuId)
     {
-        var saatler = await randevuServisi.UygunSaatleriGetir(hizmetId, tarih);
+        var saatler = await randevuServisi.UygunSaatleriGetir(hizmetId, tarih, null, haricRandevuId);
 
         var hekimler = await db.Veterinerler
             .Include(v => v.Uzmanliklar)

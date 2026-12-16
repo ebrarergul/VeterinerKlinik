@@ -1,0 +1,80 @@
+@using System.Security.Claims
+@using VeterinerKlinik.Services
+@model Randevu
+@{
+    ViewData["Title"] = "Randevu Detayı";
+    var adminMi = User.IsInRole(Roller.Admin);
+    var veterinerMi = User.IsInRole(Roller.Veteriner);
+    var sahibiMi = Model.Hayvan?.SahipId == User.FindFirstValue(ClaimTypes.NameIdentifier);
+    var degistirilebilir = RandevuServisi.Degistirilebilir(Model);
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div>
+                        <h3 class="mb-1">Randevu Detayı</h3>
+                        <div class="text-muted">@Model.Baslangic.ToString("d MMMM yyyy dddd, HH:mm") - @Model.Bitis.ToString("HH:mm")</div>
+                    </div>
+                    <span class="badge fs-6 @Model.Durum.RozetSinifi()">@Model.Durum.Metin()</span>
+                </div>
+
+                <dl class="row mb-4">
+                    <dt class="col-sm-4">Hayvan</dt>
+                    <dd class="col-sm-8">
+                        <a asp-controller="Hayvanlar" asp-action="Details" asp-route-id="@Model.HayvanId">@Model.Hayvan?.TurEmojisi() @Model.Hayvan?.Ad</a>
+                        <span class="text-muted small">(@Model.Hayvan?.Tur)</span>
+                    </dd>
+                    <dt class="col-sm-4">Sahibi</dt>
+                    <dd class="col-sm-8">@Model.Hayvan?.Sahip?.AdSoyad</dd>
+                    <dt class="col-sm-4">Hizmet</dt>
+                    <dd class="col-sm-8">@Model.Hizmet?.Ad <span class="text-muted small">(@Model.Hizmet?.SureDakika dk)</span></dd>
+                    <dt class="col-sm-4">Veteriner</dt>
+                    <dd class="col-sm-8">@Model.Veteriner?.AdSoyad</dd>
+                    <dt class="col-sm-4">Ücret</dt>
+                    <dd class="col-sm-8">@Model.Ucret.ToString("N2") ₺</dd>
+                    <dt class="col-sm-4">Oluşturulma</dt>
+                    <dd class="col-sm-8">@Model.OlusturulmaTarihi.ToString("dd.MM.yyyy HH:mm")</dd>
+                    @if (!string.IsNullOrEmpty(Model.MuayeneNotu))
+                    {
+                        <dt class="col-sm-4">Muayene Notu</dt>
+                        <dd class="col-sm-8">@Model.MuayeneNotu</dd>
+                    }
+                </dl>
+
+                <div class="d-flex flex-wrap gap-2">
+                    @if (degistirilebilir && (adminMi || sahibiMi))
+                    {
+                        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-success">Tarih / Saat Değiştir</a>
+                        <form asp-action="Iptal" asp-route-id="@Model.Id" method="post"
+                              onsubmit="return confirm('Randevuyu iptal etmek istediğinize emin misiniz?');">
+                            <button type="submit" class="btn btn-outline-danger">İptal Et</button>
+                        </form>
+                    }
+                    @if ((adminMi || veterinerMi) && Model.Durum == RandevuDurumu.Bekliyor && Model.Baslangic > DateTime.Now)
+                    {
+                        <form asp-action="DurumDegistir" asp-route-id="@Model.Id" method="post">
+                            <input type="hidden" name="durum" value="@RandevuDurumu.Onaylandi" />
+                            <button type="submit" class="btn btn-success">Onayla</button>
+                        </form>
+                        <form asp-action="DurumDegistir" asp-route-id="@Model.Id" method="post"
+                              onsubmit="return confirm('Randevuyu reddetmek istediğinize emin misiniz?');">
+                            <input type="hidden" name="durum" value="@RandevuDurumu.Reddedildi" />
+                            <button type="submit" class="btn btn-outline-danger">Reddet</button>
+                        </form>
+                    }
+                    @if (veterinerMi && (Model.Durum == RandevuDurumu.Tamamlandi || (Model.Durum == RandevuDurumu.Onaylandi && Model.Baslangic <= DateTime.Now)))
+                    {
+                        <a asp-controller="VeterinerPanel" asp-action="Muayene" asp-route-id="@Model.Id" class="btn btn-success">Muayene Notu</a>
+                    }
+                    @if (adminMi)
+                    {
+                        <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-danger ms-auto">Sil</a>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,6 +1,7 @@
 @model RandevuAlViewModel
 @{
-    ViewData["Title"] = "Randevu Al";
+    var duzenleme = Model.RandevuId.HasValue;
+    ViewData["Title"] = duzenleme ? "Randevuyu Değiştir" : "Randevu Al";
     var hayvanlar = (List<Hayvan>)ViewBag.Hayvanlar;
     var hizmetler = (List<Hizmet>)ViewBag.Hizmetler;
     var adminMi = User.IsInRole(Roller.Admin);
@@ -10,8 +11,15 @@
     <div class="col-lg-9">
         <div class="card shadow-sm">
             <div class="card-body p-4">
-                <h3 class="mb-1">Randevu Al</h3>
-                <p class="text-muted">Hayvanınızı ve hizmeti seçin, size uygun hekim ve saati listeden işaretleyin.</p>
+                <h3 class="mb-1">@ViewData["Title"]</h3>
+                @if (duzenleme)
+                {
+                    <p class="text-muted">Yeni hizmet, tarih ve saati seçin. Değişiklikten sonra randevu tekrar onaya gönderilir.</p>
+                }
+                else
+                {
+                    <p class="text-muted">Hayvanınızı ve hizmeti seçin, size uygun hekim ve saati listeden işaretleyin.</p>
+                }
 
                 @if (!hayvanlar.Any())
                 {
@@ -22,7 +30,8 @@
                 }
                 else
                 {
-                    <form asp-action="Create" method="post" id="randevuFormu">
+                    <form asp-action="@(duzenleme ? "Edit" : "Create")" asp-route-id="@Model.RandevuId" method="post" id="randevuFormu">
+                        <input type="hidden" asp-for="RandevuId" />
                         <div asp-validation-summary="All" class="text-danger mb-3"></div>
 
                         <input type="hidden" asp-for="VeterinerId" />
@@ -31,7 +40,7 @@
                         <div class="row">
                             <div class="col-md-4 mb-3">
                                 <label asp-for="HayvanId" class="form-label">1. Hayvan</label>
-                                <select asp-for="HayvanId" class="form-select">
+                                <select asp-for="HayvanId" class="form-select" disabled="@duzenleme">
                                     <option value="">Seçin</option>
                                     @foreach (var hayvan in hayvanlar)
                                     {
@@ -69,8 +78,15 @@
                         <div id="secimOzeti" class="alert alert-success d-none"></div>
 
                         <div class="d-flex gap-2">
-                            <button type="submit" id="gonderButonu" class="btn btn-success" disabled>Randevu Talebi Oluştur</button>
-                            <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+                            <button type="submit" id="gonderButonu" class="btn btn-success" disabled>@(duzenleme ? "Değişikliği Kaydet" : "Randevu Talebi Oluştur")</button>
+                            @if (duzenleme)
+                            {
+                                <a asp-action="Details" asp-route-id="@Model.RandevuId" class="btn btn-outline-secondary">Vazgeç</a>
+                            }
+                            else
+                            {
+                                <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+                            }
                         </div>
                     </form>
                 }
@@ -85,6 +101,11 @@
             var $hizmet = $('#HizmetId');
             var $tarih = $('#Tarih');
             var $alan = $('#saatAlani');
+            var haricRandevuId = $('#RandevuId').val();
+
+            // düzenlemede mevcut seçim ekrana gelince işaretli görünsün
+            var oncekiVeteriner = $('#VeterinerId').val();
+            var oncekiBaslangic = $('#Baslangic').val();
 
             function secimiTemizle() {
                 $('#VeterinerId').val('');
@@ -102,7 +123,12 @@
 
                 $alan.html('<p class="text-muted mb-0">Uygun saatler yükleniyor...</p>');
 
-                $.getJSON('@Url.Action("UygunSaatler")', { hizmetId: $hizmet.val(), tarih: $tarih.val() })
+                var parametreler = { hizmetId: $hizmet.val(), tarih: $tarih.val() };
+                if (haricRandevuId) {
+                    parametreler.haricRandevuId = haricRandevuId;
+                }
+
+                $.getJSON('@Url.Action("UygunSaatler")', parametreler)
                     .done(function (hekimler) {
                         $alan.empty();
                         var hicSaatYok = true;
@@ -132,6 +158,14 @@
 
                         if (hekimler.length === 0 || hicSaatYok) {
                             $alan.prepend('<div class="alert alert-warning py-2">Seçtiğiniz gün için boş saat bulunamadı, başka bir gün deneyin.</div>');
+                        }
+
+                        if (oncekiVeteriner && oncekiBaslangic) {
+                            $('.saat-butonu').filter(function () {
+                                var d = $(this).data();
+                                return String(d.veterinerId) === oncekiVeteriner && oncekiBaslangic.indexOf(d.baslangic) === 0;
+                            }).first().trigger('click');
+                            oncekiVeteriner = oncekiBaslangic = null;
                         }
                     })
                     .fail(function () {
