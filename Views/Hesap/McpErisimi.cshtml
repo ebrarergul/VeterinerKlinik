@@ -1,0 +1,73 @@
+@{
+    ViewData["Title"] = "Asistan Bağlantısı";
+    var anahtarVar = (bool)ViewBag.AnahtarVar;
+    var yeniAnahtar = TempData["YeniAnahtar"] as string;
+    var mcpAdresi = (string)ViewBag.McpAdresi;
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h3 class="mb-2">🤖 Yapay Zekâ Asistanı Bağlantısı</h3>
+                <p class="text-muted">
+                    Claude Desktop, VS Code gibi MCP destekleyen bir asistanı hesabınıza bağlayarak
+                    "Pamuk'un bir sonraki aşısı ne zaman?" gibi soruları doğrudan sorabilirsiniz.
+                    Asistan sadece sizin hayvanlarınızı ve randevularınızı görebilir.
+                </p>
+
+                <dl class="row">
+                    <dt class="col-sm-4">MCP adresi</dt>
+                    <dd class="col-sm-8"><code>@mcpAdresi</code></dd>
+                    <dt class="col-sm-4">Kimlik doğrulama</dt>
+                    <dd class="col-sm-8"><code>Authorization: Bearer &lt;anahtar&gt;</code></dd>
+                    <dt class="col-sm-4">Durum</dt>
+                    <dd class="col-sm-8">
+                        @if (anahtarVar)
+                        {
+                            <span class="badge text-bg-success">Anahtar oluşturulmuş</span>
+                        }
+                        else
+                        {
+                            <span class="badge text-bg-secondary">Anahtar yok</span>
+                        }
+                    </dd>
+                </dl>
+
+                @if (!string.IsNullOrEmpty(yeniAnahtar))
+                {
+                    <div class="alert alert-warning">
+                        <div class="fw-semibold mb-2">Yeni anahtarınız (sadece şimdi gösteriliyor, bir yere kopyalayın):</div>
+                        <div class="input-group">
+                            <input id="anahtar" type="text" class="form-control font-monospace" value="@yeniAnahtar" readonly />
+                            <button type="button" class="btn btn-outline-secondary" onclick="navigator.clipboard.writeText(document.getElementById('anahtar').value); this.textContent='Kopyalandı';">Kopyala</button>
+                        </div>
+                    </div>
+                }
+
+                <div class="d-flex gap-2">
+                    <form asp-action="McpAnahtariOlustur" method="post"
+                          onsubmit="return @(anahtarVar ? "confirm('Yeni anahtar oluşturulursa eskisi çalışmaz hale gelir. Devam edilsin mi?')" : "true");">
+                        <button type="submit" class="btn btn-success">@(anahtarVar ? "Yeni Anahtar Oluştur" : "Anahtar Oluştur")</button>
+                    </form>
+                    @if (anahtarVar)
+                    {
+                        <form asp-action="McpAnahtariSil" method="post" onsubmit="return confirm('Anahtar silinsin mi?');">
+                            <button type="submit" class="btn btn-outline-danger">Anahtarı Sil</button>
+                        </form>
+                    }
+                </div>
+
+                <hr class="my-4" />
+                <h6>Asistanın kullanabildiği araçlar</h6>
+                <ul class="small text-muted mb-0">
+                    <li><code>hizmetleri_listele</code> - hizmetler, süreleri ve ücretleri</li>
+                    <li><code>uygun_saatler</code> - seçilen gün ve hizmet için boş hekim ve saatler</li>
+                    <li><code>asi_takvimi</code> - hayvanın yapılan, yaklaşan ve geciken aşıları</li>
+                    <li><code>randevu_olustur</code> - "Bekliyor" durumunda randevu oluşturur, çakışma varsa nedenini söyler</li>
+                    <li><code>randevularim</code> - randevular ve durumları</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>

@@ -11,6 +11,9 @@
         <span class="nav-link text-white">Merhaba, @(kullanici?.AdSoyad ?? User.Identity?.Name)</span>
     </li>
     <li class="nav-item">
+        <a class="nav-link" asp-area="" asp-controller="Hesap" asp-action="McpErisimi">🤖 Asistan Bağlantısı</a>
+    </li>
+    <li class="nav-item">
         <form class="d-inline" asp-area="" asp-controller="Hesap" asp-action="Cikis" method="post">
             <button type="submit" class="nav-link btn btn-link text-white">Çıkış</button>
         </form>

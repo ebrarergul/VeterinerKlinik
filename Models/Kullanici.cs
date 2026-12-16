@@ -11,5 +11,9 @@ public class Kullanici : IdentityUser
     [Display(Name = "Ad Soyad")]
     public string AdSoyad { get; set; } = string.Empty;
 
+    // mcp istemcisinin kullandığı anahtarın kendisi değil sha256 özeti saklanıyor
+    [StringLength(64)]
+    public string? McpAnahtarOzeti { get; set; }
+
     public ICollection<Hayvan> Hayvanlar { get; set; } = new List<Hayvan>();
 }

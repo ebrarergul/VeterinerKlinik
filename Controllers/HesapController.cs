@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using VeterinerKlinik.Data;
+using VeterinerKlinik.Mcp;
 using VeterinerKlinik.Models;
 using VeterinerKlinik.Models.ViewModels;
 
@@ -89,6 +90,50 @@ public class HesapController(UserManager<Kullanici> kullaniciYoneticisi, SignInM
     {
         await girisYoneticisi.SignOutAsync();
         return RedirectToAction("Index", "Home");
+    }
+
+    // yapay zeka asistanını (mcp istemcisi) hesaba bağlamak için kişisel anahtar sayfası
+    [Authorize]
+    public async Task<IActionResult> McpErisimi()
+    {
+        var kullanici = await kullaniciYoneticisi.GetUserAsync(User);
+        ViewBag.AnahtarVar = !string.IsNullOrEmpty(kullanici?.McpAnahtarOzeti);
+        ViewBag.McpAdresi = $"{Request.Scheme}://{Request.Host}/mcp";
+        return View();
+    }
+
+    [HttpPost]
+    [Authorize]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> McpAnahtariOlustur()
+    {
+        var kullanici = await kullaniciYoneticisi.GetUserAsync(User);
+        if (kullanici == null)
+            return Challenge();
+
+        // eski anahtar varsa geçersiz oluyor, yeni anahtar sadece bir kez gösteriliyor
+        var anahtar = McpAnahtari.Olustur();
+        kullanici.McpAnahtarOzeti = McpAnahtari.Ozetle(anahtar);
+        await kullaniciYoneticisi.UpdateAsync(kullanici);
+
+        TempData["YeniAnahtar"] = anahtar;
+        return RedirectToAction(nameof(McpErisimi));
+    }
+
+    [HttpPost]
+    [Authorize]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> McpAnahtariSil()
+    {
+        var kullanici = await kullaniciYoneticisi.GetUserAsync(User);
+        if (kullanici == null)
+            return Challenge();
+
+        kullanici.McpAnahtarOzeti = null;
+        await kullaniciYoneticisi.UpdateAsync(kullanici);
+
+        TempData["Mesaj"] = "MCP anahtarı silindi, bu anahtarla bağlanan asistanlar artık erişemez.";
+        return RedirectToAction(nameof(McpErisimi));
     }
 
     public IActionResult ErisimEngellendi()
