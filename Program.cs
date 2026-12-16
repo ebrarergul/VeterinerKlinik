@@ -148,7 +148,4 @@ app.MapControllerRoute(
 // mcp ucu, anahtar olmadan çağrılırsa 401 döner
 app.MapMcp("/mcp").RequireAuthorization("Mcp");
 
-app.MapRazorPages()
-   .WithStaticAssets();
-
 app.Run();

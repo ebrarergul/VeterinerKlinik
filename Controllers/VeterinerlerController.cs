@@ -58,6 +58,7 @@ public class VeterinerlerController(ApplicationDbContext db, UserManager<Kullani
             ModelState.AddModelError(nameof(model.Sifre), "Şifre zorunludur.");
         if (!string.IsNullOrWhiteSpace(model.Email) && await kullaniciYoneticisi.FindByEmailAsync(model.Email) != null)
             ModelState.AddModelError(nameof(model.Email), "Bu e-posta ile kayıtlı bir hesap zaten var.");
+        await HizmetKlinikKontrolu(model);
 
         if (!ModelState.IsValid)
         {
@@ -143,6 +144,7 @@ public class VeterinerlerController(ApplicationDbContext db, UserManager<Kullani
 
         // e-posta düzenlemede değiştirilmiyor, formdan geleni dikkate almıyorum
         ModelState.Remove(nameof(model.Email));
+        await HizmetKlinikKontrolu(model);
 
         if (!ModelState.IsValid)
         {
@@ -270,6 +272,21 @@ public class VeterinerlerController(ApplicationDbContext db, UserManager<Kullani
 
         TempData["Mesaj"] = "Çalışma saati silindi.";
         return RedirectToAction(nameof(Details), new { id = saat.VeterinerId });
+    }
+
+    // veterinere sadece kendi kliniğinin hizmetleri atanabilir
+    private async Task HizmetKlinikKontrolu(VeterinerFormViewModel model)
+    {
+        if (!model.KlinikId.HasValue || model.SeciliHizmetler.Count == 0)
+            return;
+
+        var baskaKlinigin = await db.Hizmetler
+            .Where(h => model.SeciliHizmetler.Contains(h.Id) && h.KlinikId != model.KlinikId)
+            .Select(h => h.Ad)
+            .ToListAsync();
+
+        if (baskaKlinigin.Count > 0)
+            ModelState.AddModelError(string.Empty, $"Şu hizmetler seçilen kliniğe ait değil: {string.Join(", ", baskaKlinigin)}.");
     }
 
     private async Task SecimleriUygula(Veteriner veteriner, VeterinerFormViewModel model)
