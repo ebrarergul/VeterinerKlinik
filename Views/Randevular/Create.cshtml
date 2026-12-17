@@ -9,17 +9,22 @@
 
 <div class="row justify-content-center">
     <div class="col-lg-9">
-        <div class="card shadow-sm">
+        <div class="card shadow-sm border-0 overflow-hidden">
+            <div class="form-baslik d-flex align-items-center gap-3">
+                <div class="form-baslik-ikon">📅</div>
+                <div>
+                    <h3 class="mb-1">@ViewData["Title"]</h3>
+                    @if (duzenleme)
+                    {
+                        <div class="form-baslik-metin">Yeni hizmet, tarih ve saati seçin. Değişiklikten sonra randevu tekrar onaya gönderilir.</div>
+                    }
+                    else
+                    {
+                        <div class="form-baslik-metin">Hayvanınızı ve hizmeti seçin, size uygun hekim ve saati listeden işaretleyin.</div>
+                    }
+                </div>
+            </div>
             <div class="card-body p-4">
-                <h3 class="mb-1">@ViewData["Title"]</h3>
-                @if (duzenleme)
-                {
-                    <p class="text-muted">Yeni hizmet, tarih ve saati seçin. Değişiklikten sonra randevu tekrar onaya gönderilir.</p>
-                }
-                else
-                {
-                    <p class="text-muted">Hayvanınızı ve hizmeti seçin, size uygun hekim ve saati listeden işaretleyin.</p>
-                }
 
                 @if (!hayvanlar.Any())
                 {
@@ -39,7 +44,7 @@
 
                         <div class="row">
                             <div class="col-md-4 mb-3">
-                                <label asp-for="HayvanId" class="form-label">1. Hayvan</label>
+                                <label asp-for="HayvanId" class="form-label"><span class="adim-no">1</span> Hayvan</label>
                                 <select asp-for="HayvanId" class="form-select" disabled="@duzenleme">
                                     <option value="">Seçin</option>
                                     @foreach (var hayvan in hayvanlar)
@@ -51,7 +56,7 @@
                                 </select>
                             </div>
                             <div class="col-md-5 mb-3">
-                                <label asp-for="HizmetId" class="form-label">2. Hizmet</label>
+                                <label asp-for="HizmetId" class="form-label"><span class="adim-no">2</span> Hizmet</label>
                                 <select asp-for="HizmetId" class="form-select">
                                     <option value="">Seçin</option>
                                     @foreach (var hizmet in hizmetler)
@@ -64,18 +69,18 @@
                                 </select>
                             </div>
                             <div class="col-md-3 mb-3">
-                                <label asp-for="Tarih" class="form-label">3. Tarih</label>
+                                <label asp-for="Tarih" class="form-label"><span class="adim-no">3</span> Tarih</label>
                                 <input asp-for="Tarih" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control"
                                        min="@DateTime.Today.ToString("yyyy-MM-dd")" />
                             </div>
                         </div>
 
-                        <label class="form-label">4. Hekim ve saat</label>
-                        <div id="saatAlani" class="border rounded p-3 mb-3 bg-light">
-                            <p class="text-muted mb-0">Hizmet ve tarih seçince uygun saatler burada listelenecek.</p>
+                        <label class="form-label"><span class="adim-no">4</span> Hekim ve saat</label>
+                        <div id="saatAlani" class="saat-alani mb-3">
+                            <div class="saat-alani-bos">🕒 Hizmet ve tarih seçince uygun saatler burada listelenecek.</div>
                         </div>
 
-                        <div id="secimOzeti" class="alert alert-success d-none"></div>
+                        <div id="secimOzeti" class="secim-ozeti d-none"></div>
 
                         <div class="d-flex gap-2">
                             <button type="submit" id="gonderButonu" class="btn btn-success" disabled>@(duzenleme ? "Değişikliği Kaydet" : "Randevu Talebi Oluştur")</button>
@@ -117,11 +122,11 @@
             function saatleriYukle() {
                 secimiTemizle();
                 if (!$hizmet.val() || !$tarih.val()) {
-                    $alan.html('<p class="text-muted mb-0">Hizmet ve tarih seçince uygun saatler burada listelenecek.</p>');
+                    $alan.html('<div class="saat-alani-bos">🕒 Hizmet ve tarih seçince uygun saatler burada listelenecek.</div>');
                     return;
                 }
 
-                $alan.html('<p class="text-muted mb-0">Uygun saatler yükleniyor...</p>');
+                $alan.html('<div class="saat-alani-bos"><span class="spinner-border spinner-border-sm me-2"></span>Uygun saatler yükleniyor...</div>');
 
                 var parametreler = { hizmetId: $hizmet.val(), tarih: $tarih.val() };
                 if (haricRandevuId) {
@@ -134,11 +139,18 @@
                         var hicSaatYok = true;
 
                         hekimler.forEach(function (hekim) {
-                            var $kutu = $('<div class="mb-3"></div>');
-                            $kutu.append($('<div class="fw-semibold"></div>').text(hekim.veterinerAdi));
+                            // ad soyadın baş harfleri avatar olarak
+                            var basHarfler = hekim.veterinerAdi.replace(/^Dr\.\s*/, '').split(' ')
+                                .map(function (k) { return k.charAt(0); }).join('').substring(0, 2);
+
+                            var $kutu = $('<div class="hekim-saat-kutusu"></div>');
+                            var $ust = $('<div class="d-flex align-items-center gap-2 mb-2"></div>');
+                            $ust.append($('<div class="hekim-avatar hekim-avatar-kucuk"></div>').text(basHarfler));
+                            var $ad = $('<div></div>').append($('<div class="fw-semibold"></div>').text(hekim.veterinerAdi));
                             if (hekim.uzmanliklar) {
-                                $kutu.append($('<div class="small text-muted mb-2"></div>').text(hekim.uzmanliklar));
+                                $ad.append($('<div class="small text-muted"></div>').text(hekim.uzmanliklar));
                             }
+                            $kutu.append($ust.append($ad));
 
                             if (hekim.saatler.length === 0) {
                                 $kutu.append('<div class="small text-muted">Bu gün için boş saati yok.</div>');
@@ -146,7 +158,7 @@
                                 hicSaatYok = false;
                                 var $saatler = $('<div class="d-flex flex-wrap gap-2"></div>');
                                 hekim.saatler.forEach(function (saat) {
-                                    $('<button type="button" class="btn btn-sm btn-outline-success saat-butonu"></button>')
+                                    $('<button type="button" class="btn btn-sm btn-outline-success rounded-pill saat-butonu"></button>')
                                         .text(saat.etiket)
                                         .data({ veterinerId: hekim.veterinerId, veterinerAdi: hekim.veterinerAdi, baslangic: saat.baslangic, etiket: saat.etiket })
                                         .appendTo($saatler);
@@ -185,7 +197,7 @@
                 var gun = new Date($tarih.val() + 'T00:00').toLocaleDateString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long' });
 
                 $('#secimOzeti')
-                    .text(secilen.veterinerAdi + ' · ' + gun + ' ' + secilen.etiket + ' · ' +
+                    .text('✅ ' + secilen.veterinerAdi + ' · ' + gun + ' ' + secilen.etiket + ' · ' +
                           $hizmetSecenegi.data('sure') + ' dk · ' + $hizmetSecenegi.data('ucret') + ' ₺')
                     .removeClass('d-none');
                 $('#gonderButonu').prop('disabled', false);

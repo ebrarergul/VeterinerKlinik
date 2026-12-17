@@ -41,7 +41,7 @@
                     <td>@randevu.Hizmet?.Ad</td>
                     <td>@randevu.Veteriner?.AdSoyad</td>
                     <td class="text-end text-nowrap">@randevu.Ucret.ToString("N2") ₺</td>
-                    <td><span class="badge @randevu.Durum.RozetSinifi()">@randevu.Durum.Metin()</span></td>
+                    <td><span class="badge @randevu.GorunenRozet()">@randevu.GorunenMetin()</span></td>
                     <td class="text-end text-nowrap">
                         @if (onaylayabilir && randevu.Durum == RandevuDurumu.Bekliyor && randevu.Baslangic > DateTime.Now)
                         {
@@ -67,7 +67,7 @@
                 @if (!string.IsNullOrEmpty(randevu.MuayeneNotu))
                 {
                     <tr class="table-light">
-                        <td colspan="@(adminMi ? 8 : 7)" class="small"><strong>Muayene notu:</strong> @randevu.MuayeneNotu</td>
+                        <td colspan="@(adminMi ? 8 : 7)" class="small"><span class="not-etiketi">📝 Muayene notu</span> @randevu.MuayeneNotu</td>
                     </tr>
                 }
             }
