@@ -96,6 +96,19 @@ builder.Services.AddControllersWithViews(options =>
     mesajlar.SetMissingRequestBodyRequiredValueAccessor(() => "İstek gövdesi boş olamaz.");
 });
 
+// api'de eksik ya da hatalı alan gelirse diğer cevaplar gibi türkçe mesaj dönsün
+builder.Services.Configure<Microsoft.AspNetCore.Mvc.ApiBehaviorOptions>(o =>
+{
+    o.InvalidModelStateResponseFactory = baglam =>
+    {
+        var hatalar = baglam.ModelState
+            .Where(alan => alan.Value!.Errors.Count > 0)
+            .ToDictionary(alan => alan.Key, alan => alan.Value!.Errors.Select(h => h.ErrorMessage).ToArray());
+
+        return new Microsoft.AspNetCore.Mvc.BadRequestObjectResult(new { mesaj = "Gönderilen bilgiler eksik ya da hatalı.", hatalar });
+    };
+});
+
 var app = builder.Build();
 
 // açılışta migration'ları uygula, rolleri ve örnek verileri ekle
