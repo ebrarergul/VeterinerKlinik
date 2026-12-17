@@ -18,7 +18,7 @@
                         <h3 class="mb-1">Randevu Detayı</h3>
                         <div class="text-muted">@Model.Baslangic.ToString("d MMMM yyyy dddd, HH:mm") - @Model.Bitis.ToString("HH:mm")</div>
                     </div>
-                    <span class="badge fs-6 @Model.Durum.RozetSinifi()">@Model.Durum.Metin()</span>
+                    <span class="badge fs-6 @Model.GorunenRozet()">@Model.GorunenMetin()</span>
                 </div>
 
                 <dl class="row mb-4">
