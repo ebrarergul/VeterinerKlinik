@@ -203,7 +203,9 @@ public class RandevularController(
             sorgu = sorgu.Where(r => r.Durum == durum.Value);
 
         ViewBag.SeciliDurum = durum;
-        ViewBag.BekleyenSayisi = await db.Randevular.CountAsync(r => r.Durum == RandevuDurumu.Bekliyor);
+        // saati geçmiş bekleyenler onaylanamayacağı için sayıya katılmıyor
+        var simdi = DateTime.Now;
+        ViewBag.BekleyenSayisi = await db.Randevular.CountAsync(r => r.Durum == RandevuDurumu.Bekliyor && r.Baslangic > simdi);
 
         var randevular = await sorgu.OrderByDescending(r => r.Baslangic).ToListAsync();
         return View(randevular);

@@ -478,6 +478,14 @@ a .panel-kart:hover {
   min-width: 70px;
 }
 
+/* seçilen saat odakta kalsa da koyu görünsün */
+.saat-butonu.btn-success,
+.saat-butonu.btn-success:focus {
+  color: #fff;
+  background-color: var(--pati-yesil);
+  border-color: var(--pati-yesil);
+}
+
 .secim-ozeti {
   padding: .8rem 1rem;
   margin-bottom: 1rem;
