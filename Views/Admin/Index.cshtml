@@ -159,10 +159,12 @@
                 raporuYukle({ baslangic: $('#raporBaslangic').val(), bitis: $('#raporBitis').val() });
             });
             $('#tumZamanButonu').on('click', function () {
+                $('#raporBaslangic, #raporBitis').val('');
                 raporuYukle({});
             });
 
-            raporuYukle({});
+            // ilk açılışta kutulardaki ay aralığı yükleniyor
+            $('#raporButonu').trigger('click');
         });
     </script>
 }
