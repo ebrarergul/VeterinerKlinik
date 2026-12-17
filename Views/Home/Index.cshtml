@@ -1,40 +1,265 @@
+@model AnaSayfaViewModel
 @{
     ViewData["Title"] = "Ana Sayfa";
+    var girisli = User.Identity?.IsAuthenticated == true;
+    var uye = User.IsInRole(Roller.Uye);
 }
 
-<div class="p-5 mb-4 bg-light rounded-3 text-center">
-    <h1 class="display-5 fw-bold">Pati Veteriner Kliniği</h1>
-    <p class="fs-5 text-muted">Evcil dostlarınızın muayene, aşı ve bakım randevularını online alın, aşı takvimini kaçırmayın.</p>
-    @if (!User.Identity?.IsAuthenticated ?? true)
-    {
-        <a class="btn btn-success btn-lg me-2" asp-controller="Hesap" asp-action="Kayit">Üye Ol</a>
-        <a class="btn btn-outline-success btn-lg" asp-controller="Hesap" asp-action="Giris">Giriş Yap</a>
-    }
-</div>
+<section class="hero mb-5">
+    <div class="row align-items-center g-4 position-relative">
+        <div class="col-lg-7">
+            <span class="hero-etiket">
+                @if (girisli)
+                {
+                    <text>👋 Hoş geldiniz</text>
+                }
+                else
+                {
+                    <text>🐾 Evcil dostlarınız için online klinik</text>
+                }
+            </span>
+            <h1 class="hero-baslik">Pati Veteriner Kliniği</h1>
+            <p class="hero-metin">Muayene, aşı ve bakım randevularınızı birkaç tıkla alın, hayvanınızın aşı takvimini hiç kaçırmayın.</p>
 
-<div class="row text-center g-4">
-    <div class="col-md-4">
-        <div class="card h-100 shadow-sm">
-            <div class="card-body">
-                <h4>📅 Randevu</h4>
-                <p class="text-muted">Hizmeti ve hekimi seçin, uygun saatlerden birine randevu alın.</p>
+            <div class="d-flex flex-wrap gap-2 mb-4">
+                @if (!girisli)
+                {
+                    <a class="btn btn-light btn-lg hero-buton" asp-controller="Hesap" asp-action="Kayit">Hemen Üye Ol</a>
+                    <a class="btn btn-outline-light btn-lg" asp-controller="Hesap" asp-action="Giris">Giriş Yap</a>
+                }
+                else if (uye)
+                {
+                    <a class="btn btn-light btn-lg hero-buton" asp-controller="Randevular" asp-action="Create">📅 Randevu Al</a>
+                    <a class="btn btn-outline-light btn-lg" asp-controller="Hayvanlar" asp-action="Index">🐾 Hayvanlarım</a>
+                }
+                else if (User.IsInRole(Roller.Admin))
+                {
+                    <a class="btn btn-light btn-lg hero-buton" asp-controller="Admin" asp-action="Index">📊 Yönetim Paneli</a>
+                }
+                else if (User.IsInRole(Roller.Veteriner))
+                {
+                    <a class="btn btn-light btn-lg hero-buton" asp-controller="VeterinerPanel" asp-action="Index">🩺 Veteriner Paneli</a>
+                }
+            </div>
+
+            <div class="hero-istatistikler">
+                <div><strong>@Model.VeterinerSayisi</strong><span>uzman hekim</span></div>
+                <div><strong>@Model.Hizmetler.Count</strong><span>farklı hizmet</span></div>
+                <div><strong>7/24</strong><span>online randevu</span></div>
+            </div>
+        </div>
+
+        <div class="col-lg-5 d-none d-lg-block">
+            <div class="hero-gorsel">
+                <div class="hero-daire">
+                    <span class="hero-emoji hero-emoji-1">🐶</span>
+                    <span class="hero-emoji hero-emoji-2">🐱</span>
+                    <span class="hero-emoji hero-emoji-3">🐰</span>
+                </div>
+                <div class="hero-mini-kart hero-mini-kart-1">
+                    <span class="hero-mini-ikon">💉</span>
+                    <div><div class="fw-semibold">Aşı hatırlatma</div><div class="small text-muted">Doz yaklaşınca uyarı</div></div>
+                </div>
+                <div class="hero-mini-kart hero-mini-kart-2">
+                    <span class="hero-mini-ikon">✅</span>
+                    <div><div class="fw-semibold">Randevu onayı</div><div class="small text-muted">Hekim onaylayınca görünür</div></div>
+                </div>
             </div>
         </div>
     </div>
-    <div class="col-md-4">
-        <div class="card h-100 shadow-sm">
-            <div class="card-body">
-                <h4>💉 Aşı Takibi</h4>
-                <p class="text-muted">Hayvanınızın yapılan ve yaklaşan aşılarını tek ekranda görün.</p>
+</section>
+
+@if (uye)
+{
+    <div class="row g-4 mb-5">
+        <div class="col-lg-5">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h5 class="card-title">📅 Sıradaki Randevunuz</h5>
+                    @if (Model.SiradakiRandevu is Randevu r)
+                    {
+                        <div class="display-6 fw-semibold mt-3">@r.Baslangic.ToString("d MMMM")</div>
+                        <div class="text-muted mb-3">@r.Baslangic.ToString("dddd, HH:mm")</div>
+                        <div class="mb-1">@r.Hayvan?.TurEmojisi() <strong>@r.Hayvan?.Ad</strong> · @r.Hizmet?.Ad</div>
+                        <div class="mb-3">@r.Veteriner?.AdSoyad <span class="badge @r.GorunenRozet() ms-1">@r.GorunenMetin()</span></div>
+                        <a asp-controller="Randevular" asp-action="Details" asp-route-id="@r.Id" class="btn btn-sm btn-outline-success">Detay</a>
+                        @if (Model.YaklasanRandevuSayisi > 1)
+                        {
+                            <a asp-controller="Randevular" asp-action="Index" class="btn btn-sm btn-link">+@(Model.YaklasanRandevuSayisi - 1) randevu daha</a>
+                        }
+                    }
+                    else
+                    {
+                        <p class="text-muted mt-3">Yaklaşan bir randevunuz yok.</p>
+                        <a asp-controller="Randevular" asp-action="Create" class="btn btn-sm btn-success">Randevu Al</a>
+                    }
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-7">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h5 class="card-title">💉 Aşı Hatırlatmaları</h5>
+                    @if (Model.HayvanSayisi == 0)
+                    {
+                        <p class="text-muted mt-3">Henüz kayıtlı hayvanınız yok.</p>
+                        <a asp-controller="Hayvanlar" asp-action="Create" class="btn btn-sm btn-success">Hayvan Ekle</a>
+                    }
+                    else if (!Model.AsiHatirlatmalari.Any())
+                    {
+                        <p class="text-muted mt-3">Önümüzdeki 45 gün içinde yaklaşan aşı yok. 👍</p>
+                    }
+                    else
+                    {
+                        <ul class="list-group list-group-flush mt-2">
+                            @foreach (var asi in Model.AsiHatirlatmalari)
+                            {
+                                <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                                    <a asp-controller="Hayvanlar" asp-action="Details" asp-route-id="@asi.HayvanId" class="text-decoration-none text-body">
+                                        @asi.Emoji <strong>@asi.HayvanAdi</strong> · @asi.AsiAdi
+                                        <span class="text-muted small ms-1">@asi.Tarih.ToString("d MMMM")</span>
+                                    </a>
+                                    <span class="badge @asi.RozetSinifi">@asi.Metin</span>
+                                </li>
+                            }
+                        </ul>
+                    }
+                </div>
             </div>
         </div>
     </div>
-    <div class="col-md-4">
-        <div class="card h-100 shadow-sm">
-            <div class="card-body">
-                <h4>🩺 Uzman Hekimler</h4>
-                <p class="text-muted">Küçük hayvan, egzotik hayvan, cerrahi ve dermatoloji alanlarında hekimlerimiz.</p>
+}
+else if (!girisli)
+{
+    <div class="row g-4 mb-5">
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm ozellik-kart">
+                <div class="card-body">
+                    <div class="ozellik-ikon">📅</div>
+                    <h5 class="mt-3">Kolay Randevu</h5>
+                    <p class="text-muted mb-0">Hizmeti seçin, uygun hekimin boş saatlerinden birine anında randevu alın.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm ozellik-kart">
+                <div class="card-body">
+                    <div class="ozellik-ikon">💉</div>
+                    <h5 class="mt-3">Aşı Takibi</h5>
+                    <p class="text-muted mb-0">Yapılan, yaklaşan ve geciken aşılar tek ekranda, renkli hatırlatmalarla.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm ozellik-kart">
+                <div class="card-body">
+                    <div class="ozellik-ikon">🤖</div>
+                    <h5 class="mt-3">Asistan Desteği</h5>
+                    <p class="text-muted mb-0">Yapay zekâ asistanınıza "aşısı ne zaman?" diye sorun, cevap doğrudan buradan gelsin.</p>
+                </div>
             </div>
         </div>
     </div>
-</div>
+}
+
+<section class="mb-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+            <h3 class="mb-0">Hekimlerimiz</h3>
+            <div class="text-muted">Uzmanlık alanına göre filtreleyin</div>
+        </div>
+        <div id="uzmanlikFiltresi" class="d-flex flex-wrap gap-1"></div>
+    </div>
+    <div id="hekimListesi" class="row g-3">
+        <div class="col-12 text-muted">Yükleniyor...</div>
+    </div>
+</section>
+
+<section class="mb-4">
+    <h3 class="mb-0">Hizmetlerimiz</h3>
+    <div class="text-muted mb-3">Süre ve ücretler randevu sırasında da gösterilir</div>
+    <div class="row g-3">
+        @foreach (var hizmet in Model.Hizmetler)
+        {
+            <div class="col-sm-6 col-lg-4">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body d-flex justify-content-between align-items-start">
+                        <div>
+                            <div class="fw-semibold">@hizmet.Ad</div>
+                            <div class="small text-muted">@hizmet.SureDakika dakika</div>
+                        </div>
+                        <div class="fw-semibold text-nowrap hizmet-ucret">@hizmet.Ucret.ToString("N0") ₺</div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        $(function () {
+            var $liste = $('#hekimListesi');
+            var $filtre = $('#uzmanlikFiltresi');
+
+            function basHarfler(ad) {
+                return ad.replace('Dr. ', '').split(' ').map(function (k) { return k.charAt(0); }).join('').slice(0, 2);
+            }
+
+            function hekimleriGoster(hekimler) {
+                $liste.empty();
+                if (hekimler.length === 0) {
+                    $liste.append('<div class="col-12 text-muted">Bu uzmanlıkta hekim bulunamadı.</div>');
+                    return;
+                }
+                hekimler.forEach(function (h) {
+                    var $kart = $('<div class="card shadow-sm h-100"><div class="card-body d-flex gap-3"></div></div>');
+                    var $govde = $kart.find('.card-body');
+                    $govde.append($('<div class="hekim-avatar"></div>').text(basHarfler(h.adSoyad)));
+
+                    var $bilgi = $('<div></div>');
+                    $bilgi.append($('<div class="fw-semibold"></div>').text(h.adSoyad));
+                    var $rozetler = $('<div class="my-1"></div>');
+                    h.uzmanliklar.forEach(function (u) {
+                        $rozetler.append($('<span class="badge rounded-pill text-bg-light border me-1"></span>').text(u));
+                    });
+                    $bilgi.append($rozetler);
+                    $bilgi.append($('<div class="small text-muted"></div>').text(h.hizmetler.join(', ')));
+                    $govde.append($bilgi);
+
+                    $('<div class="col-md-6 col-lg-4"></div>').append($kart).appendTo($liste);
+                });
+            }
+
+            // uzmanlık filtresi api'nin ?uzmanlik= parametresini kullanıyor
+            function yukle(uzmanlik) {
+                $.getJSON('/api/veterinerler', uzmanlik ? { uzmanlik: uzmanlik } : {})
+                    .done(hekimleriGoster)
+                    .fail(function () { $liste.html('<div class="col-12 text-danger">Hekimler yüklenemedi.</div>'); });
+            }
+
+            $.getJSON('/api/veterinerler').done(function (hekimler) {
+                var uzmanliklar = [];
+                hekimler.forEach(function (h) {
+                    h.uzmanliklar.forEach(function (u) { if (uzmanliklar.indexOf(u) < 0) uzmanliklar.push(u); });
+                });
+                uzmanliklar.sort(function (a, b) { return a.localeCompare(b, 'tr'); });
+
+                ['Tümü'].concat(uzmanliklar).forEach(function (u, i) {
+                    $('<button type="button" class="btn btn-sm rounded-pill"></button>')
+                        .addClass(i === 0 ? 'btn-success' : 'btn-outline-success')
+                        .text(u)
+                        .on('click', function () {
+                            $filtre.find('button').removeClass('btn-success').addClass('btn-outline-success');
+                            $(this).removeClass('btn-outline-success').addClass('btn-success');
+                            yukle(i === 0 ? null : u);
+                        })
+                        .appendTo($filtre);
+                });
+                hekimleriGoster(hekimler);
+            }).fail(function () {
+                $liste.html('<div class="col-12 text-danger">Hekimler yüklenemedi.</div>');
+            });
+        });
+    </script>
+}

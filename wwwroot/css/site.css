@@ -12,13 +12,11 @@ html {
   box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem rgba(47, 125, 79, .45);
 }
 
-html {
-  position: relative;
-  min-height: 100%;
-}
-
+/* alt bilgi her zaman sayfanın en altında dursun */
 body {
-  margin-bottom: 60px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
 }
 
 .form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
@@ -98,6 +96,36 @@ a:hover {
 
 .card {
   border-radius: .75rem;
+  border-color: rgba(0, 0, 0, .06);
+}
+
+/* tablolardaki linkler altı çizili durmasın */
+.table td a:not(.btn) {
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.table td a:not(.btn):hover {
+  text-decoration: underline;
+}
+
+.badge {
+  font-weight: 600;
+  padding: .42em .75em;
+  border-radius: 50rem;
+}
+
+/* muayene notu satırı */
+.table tr.table-light > td {
+  --bs-table-bg: #f5faf7;
+  border-left: 3px solid var(--pati-yesil);
+  color: #44514a;
+}
+
+.not-etiketi {
+  font-weight: 600;
+  color: var(--pati-yesil-koyu);
+  margin-right: .35rem;
 }
 
 .table thead th {
@@ -117,7 +145,7 @@ a:hover {
   align-items: center;
   justify-content: center;
   font-size: 4.5rem;
-  background-color: var(--pati-yesil-acik);
+  background: linear-gradient(135deg, #eef7f1 0%, #d3ebdc 100%);
 }
 
 .hayvan-kart {
@@ -152,4 +180,372 @@ a .panel-kart:hover {
 .navbar-dark .navbar-nav .nav-link.active {
   color: #fff;
   font-weight: 600;
+}
+
+.hekim-avatar {
+  flex: 0 0 52px;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  color: #fff;
+  background-color: var(--pati-yesil);
+}
+
+.hizmet-ucret {
+  color: var(--pati-yesil);
+}
+
+/* ana sayfa üst bölüm */
+.hero {
+  position: relative;
+  overflow: hidden;
+  padding: 3.5rem 3rem;
+  border-radius: 1.5rem;
+  color: #fff;
+  background: linear-gradient(135deg, #24633f 0%, #2f7d4f 45%, #57a877 100%);
+  box-shadow: 0 1rem 2.5rem rgba(36, 99, 63, .25);
+}
+
+/* arkadaki silik pati izleri */
+.hero::before,
+.hero::after {
+  content: "🐾";
+  position: absolute;
+  opacity: .08;
+  pointer-events: none;
+}
+
+.hero::before {
+  font-size: 11rem;
+  top: -2.5rem;
+  left: 40%;
+  transform: rotate(-20deg);
+}
+
+.hero::after {
+  font-size: 7rem;
+  bottom: -1.5rem;
+  left: -1rem;
+  transform: rotate(25deg);
+}
+
+.hero-etiket {
+  display: inline-block;
+  padding: .35rem .9rem;
+  margin-bottom: 1rem;
+  border-radius: 2rem;
+  font-size: .9rem;
+  background: rgba(255, 255, 255, .15);
+  border: 1px solid rgba(255, 255, 255, .25);
+}
+
+.hero-baslik {
+  font-size: clamp(2.2rem, 4vw, 3.4rem);
+  font-weight: 800;
+  letter-spacing: -.02em;
+  margin-bottom: .75rem;
+}
+
+.hero-metin {
+  font-size: 1.15rem;
+  max-width: 34rem;
+  color: rgba(255, 255, 255, .85);
+  margin-bottom: 1.75rem;
+}
+
+.hero-buton {
+  color: var(--pati-yesil-koyu);
+  font-weight: 600;
+}
+
+.hero .btn-outline-light:hover {
+  color: var(--pati-yesil-koyu);
+}
+
+.hero-istatistikler {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2rem;
+}
+
+.hero-istatistikler strong {
+  display: block;
+  font-size: 1.6rem;
+  line-height: 1.1;
+}
+
+.hero-istatistikler span {
+  font-size: .9rem;
+  color: rgba(255, 255, 255, .75);
+}
+
+.hero-gorsel {
+  position: relative;
+  height: 320px;
+}
+
+.hero-daire {
+  position: absolute;
+  inset: 10px 30px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .14);
+  border: 2px solid rgba(255, 255, 255, .25);
+}
+
+.hero-emoji {
+  position: absolute;
+  filter: drop-shadow(0 .5rem .75rem rgba(0, 0, 0, .15));
+}
+
+.hero-emoji-1 { font-size: 6rem; top: 28%; left: 18%; }
+.hero-emoji-2 { font-size: 5rem; top: 14%; right: 16%; }
+.hero-emoji-3 { font-size: 3.5rem; bottom: 14%; right: 26%; }
+
+.hero-mini-kart {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  padding: .65rem .9rem;
+  border-radius: .9rem;
+  background: #fff;
+  color: #212529;
+  font-size: .9rem;
+  box-shadow: 0 .75rem 1.5rem rgba(0, 0, 0, .15);
+}
+
+.hero-mini-kart-1 { top: 8px; left: 0; transform: rotate(-3deg); }
+.hero-mini-kart-2 { bottom: 6px; right: 0; transform: rotate(2deg); }
+
+.hero-mini-ikon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.2rem;
+  height: 2.2rem;
+  border-radius: .6rem;
+  background: var(--pati-yesil-acik);
+}
+
+/* özellik kartları */
+.ozellik-kart {
+  border: 0;
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+
+.ozellik-kart:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 .75rem 1.5rem rgba(0, 0, 0, .08) !important;
+}
+
+.ozellik-ikon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: .9rem;
+  font-size: 1.6rem;
+  background: var(--pati-yesil-acik);
+}
+
+/* alt bilgi */
+.site-footer {
+  background-color: #1f3d2c;
+  color: #fff;
+}
+
+.footer-soluk {
+  color: rgba(255, 255, 255, .7);
+}
+
+.footer-alt {
+  border-top: 1px solid rgba(255, 255, 255, .12);
+}
+
+/* randevularım sayfasındaki takvim yaprağı */
+.randevu-kart {
+  border: 0;
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+
+.randevu-kart:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 .75rem 1.5rem rgba(0, 0, 0, .08) !important;
+}
+
+.tarih-rozeti {
+  flex: 0 0 64px;
+  align-self: flex-start;
+  padding: .55rem 0;
+  border-radius: .9rem;
+  text-align: center;
+  color: #fff;
+  background: linear-gradient(160deg, var(--pati-yesil) 0%, #57a877 100%);
+}
+
+.tarih-rozeti .gun {
+  font-size: 1.7rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.tarih-rozeti .ay {
+  font-size: .8rem;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  opacity: .9;
+}
+
+.bolum-baslik {
+  margin-bottom: 1rem;
+  font-weight: 600;
+}
+
+/* randevu formu */
+.form-baslik {
+  padding: 1.5rem 1.75rem;
+  color: #fff;
+  background: linear-gradient(120deg, var(--pati-yesil-koyu) 0%, var(--pati-yesil) 55%, #57a877 100%);
+}
+
+.form-baslik-ikon {
+  flex: 0 0 56px;
+  height: 56px;
+  border-radius: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.8rem;
+  background: rgba(255, 255, 255, .18);
+}
+
+.form-baslik-metin {
+  opacity: .85;
+}
+
+.adim-no {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-right: .3rem;
+  border-radius: 50%;
+  font-size: .8rem;
+  font-weight: 700;
+  color: var(--pati-yesil);
+  background: var(--pati-yesil-acik);
+}
+
+.saat-alani {
+  padding: 1rem;
+  border: 1.5px dashed #cfe3d6;
+  border-radius: .9rem;
+  background: #fafdfb;
+}
+
+.saat-alani-bos {
+  padding: 1rem 0;
+  text-align: center;
+  color: #6c757d;
+}
+
+.hekim-saat-kutusu {
+  padding: .9rem 1rem;
+  margin-bottom: .75rem;
+  border-radius: .75rem;
+  background: #fff;
+  box-shadow: 0 .125rem .4rem rgba(0, 0, 0, .05);
+}
+
+.hekim-saat-kutusu:last-child {
+  margin-bottom: 0;
+}
+
+.hekim-avatar-kucuk {
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  font-size: .85rem;
+}
+
+.saat-butonu {
+  min-width: 70px;
+}
+
+.secim-ozeti {
+  padding: .8rem 1rem;
+  margin-bottom: 1rem;
+  border-radius: .75rem;
+  font-weight: 500;
+  color: var(--pati-yesil-koyu);
+  background: var(--pati-yesil-acik);
+  border: 1px solid #cfe3d6;
+}
+
+/* hayvan detay sayfası */
+.etiket-hap {
+  padding: .2rem .7rem;
+  border-radius: 50rem;
+  font-size: .85rem;
+  color: var(--pati-yesil-koyu);
+  background: var(--pati-yesil-acik);
+}
+
+.mini-sayaclar {
+  display: flex;
+  border-bottom: 1px solid rgba(0, 0, 0, .06);
+}
+
+.mini-sayaclar > div {
+  flex: 1;
+  padding: .85rem 0;
+  text-align: center;
+}
+
+.mini-sayaclar > div + div {
+  border-left: 1px solid rgba(0, 0, 0, .06);
+}
+
+.mini-sayaclar strong {
+  display: block;
+  font-size: 1.35rem;
+  color: var(--pati-yesil);
+}
+
+.mini-sayaclar span {
+  font-size: .8rem;
+  color: #6c757d;
+}
+
+.bilgi-listesi {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.bilgi-listesi li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: .6rem 0;
+  border-bottom: 1px dashed rgba(0, 0, 0, .08);
+}
+
+.bilgi-listesi li:last-child {
+  border-bottom: 0;
+}
+
+.bilgi-listesi span {
+  color: #6c757d;
+}
+
+.bilgi-listesi strong {
+  font-weight: 500;
+  text-align: right;
 }
