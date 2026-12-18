@@ -4,35 +4,42 @@
 }
 
 <div class="row justify-content-center">
-    <div class="col-md-6 col-lg-5">
-        <div class="card shadow-sm">
-            <div class="card-body p-4">
-                <h3 class="mb-3">Giriş Yap</h3>
+    <div class="col-lg-10 col-xl-9">
+        <div class="card border-0 giris-kart">
+            <div class="row g-0">
+                <partial name="_YanPanel" model="@(("Tekrar hoş geldiniz", "Dostlarınızın aşı ve randevu bilgileri sizi bekliyor."))" />
 
-                <form asp-action="Giris" asp-route-returnUrl="@ViewData["ReturnUrl"]" method="post">
-                    <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
+                <div class="col-md-7">
+                    <div class="giris-form">
+                        <h3 class="mb-1">Giriş Yap</h3>
+                        <p class="text-muted mb-4">E-posta adresiniz ve şifrenizle giriş yapın.</p>
 
-                    <div class="mb-3">
-                        <label asp-for="Email" class="form-label"></label>
-                        <input asp-for="Email" class="form-control" autocomplete="username" />
-                        <span asp-validation-for="Email" class="text-danger small"></span>
+                        <form asp-action="Giris" asp-route-returnUrl="@ViewData["ReturnUrl"]" method="post">
+                            <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
+
+                            <div class="mb-3">
+                                <label asp-for="Email" class="form-label"></label>
+                                <input asp-for="Email" class="form-control" autocomplete="username" />
+                                <span asp-validation-for="Email" class="text-danger small"></span>
+                            </div>
+                            <div class="mb-3">
+                                <label asp-for="Sifre" class="form-label"></label>
+                                <input asp-for="Sifre" class="form-control" autocomplete="current-password" />
+                                <span asp-validation-for="Sifre" class="text-danger small"></span>
+                            </div>
+                            <div class="form-check mb-3">
+                                <input asp-for="BeniHatirla" class="form-check-input" />
+                                <label asp-for="BeniHatirla" class="form-check-label"></label>
+                            </div>
+
+                            <button type="submit" class="btn btn-success w-100">Giriş Yap</button>
+                        </form>
+
+                        <p class="mt-3 mb-0 text-center">
+                            Hesabınız yok mu? <a asp-action="Kayit">Üye olun</a>
+                        </p>
                     </div>
-                    <div class="mb-3">
-                        <label asp-for="Sifre" class="form-label"></label>
-                        <input asp-for="Sifre" class="form-control" autocomplete="current-password" />
-                        <span asp-validation-for="Sifre" class="text-danger small"></span>
-                    </div>
-                    <div class="form-check mb-3">
-                        <input asp-for="BeniHatirla" class="form-check-input" />
-                        <label asp-for="BeniHatirla" class="form-check-label"></label>
-                    </div>
-
-                    <button type="submit" class="btn btn-success w-100">Giriş Yap</button>
-                </form>
-
-                <p class="mt-3 mb-0 text-center">
-                    Hesabınız yok mu? <a asp-action="Kayit">Üye olun</a>
-                </p>
+                </div>
             </div>
         </div>
     </div>

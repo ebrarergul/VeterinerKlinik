@@ -1,0 +1,25 @@
+@model (string Baslik, string Metin)
+
+@* giriş ve kayıt sayfalarındaki yeşil tanıtım alanı *@
+<div class="col-md-5 giris-yan d-none d-md-flex flex-column justify-content-between">
+    <span class="pati-iz" style="top: 8%; right: 12%; transform: rotate(-25deg);">🐾</span>
+    <span class="pati-iz" style="top: 30%; right: 30%; transform: rotate(-10deg);">🐾</span>
+    <span class="pati-iz" style="top: 52%; right: 10%; transform: rotate(-30deg);">🐾</span>
+    <span class="pati-iz" style="top: 74%; right: 28%; transform: rotate(-15deg);">🐾</span>
+
+    <div class="position-relative">
+        <div class="giris-logo mb-4">🐾 Pati Veteriner</div>
+        <h3 class="fw-bold mb-2">@Model.Baslik</h3>
+        <p class="giris-yan-metin mb-4">@Model.Metin</p>
+
+        <ul class="giris-liste">
+            <li><span>✓</span> Aşı kartını tek yerden takip edin</li>
+            <li><span>✓</span> Boş saatleri görüp randevu alın</li>
+            <li><span>✓</span> Onay durumunu anında görün</li>
+        </ul>
+    </div>
+
+    <div class="giris-hayvanlar position-relative">
+        <span>🐶</span><span>🐱</span><span>🐰</span><span>🐦</span>
+    </div>
+</div>
